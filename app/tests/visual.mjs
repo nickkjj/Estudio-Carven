@@ -35,7 +35,11 @@ try {
     await select("Cabelo");
     await select("Barba");
     await shot("combo-" + width);
-    assert.match(await page.locator(".quick-quote").innerText(), /90 min/);
+    assert.match(await page.locator(".quick-quote").innerText(), /90,00/);
+    assert.doesNotMatch(
+      await page.locator(".quick-quote").innerText(),
+      /\d+\s*min|duração/i,
+    );
     await page.locator(".quick-quote a").click();
     await page.locator(".steps").waitFor();
     await page.locator(".professionals").waitFor();

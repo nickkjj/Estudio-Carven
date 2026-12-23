@@ -463,7 +463,7 @@ function BookingFlow({
                   onChange={(e) => setDate(e.target.value)}
                 />
               </label>
-              <h3>Horários para {quote.duration} minutos</h3>
+              <h3>Escolha seu horário</h3>
               {!professional ? (
                 <p className="muted">
                   Selecione um profissional para ver os horários.
@@ -703,9 +703,6 @@ function BookingFlow({
             <div className="total">
               <span>
                 Total<strong>{money(quote.cents)}</strong>
-              </span>
-              <span>
-                Duração<strong>{quote.duration} min</strong>
               </span>
             </div>
           </div>

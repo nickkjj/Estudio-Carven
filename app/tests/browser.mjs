@@ -9,6 +9,10 @@ async function click(page, name) {
 }
 async function select(page) {
   await page.goto(base + "#agendar");
+  assert.doesNotMatch(
+    await page.locator("dialog").innerText(),
+    /\d+\s*min|duração/i,
+  );
   await page.getByRole("button", { name: /^\+.*Cabelo Corte/ }).click();
   await page.getByRole("button", { name: /^\+.*Barba Express/ }).click();
   await page.getByRole("button", { name: /^\+.*Sobrancelhas/ }).click();
@@ -16,6 +20,10 @@ async function select(page) {
   await page.getByRole("button", { name: /^Leo du Corte/ }).click();
   let date = "2099-12-22";
   await page.getByLabel("Data do atendimento").fill(date);
+  assert.doesNotMatch(
+    await page.locator("dialog").innerText(),
+    /\d+\s*min|duração/i,
+  );
   await page.locator(".slots button").first().click();
   await page.locator(".steps button").first().click();
   await page.getByRole("button", { name: /^✓.*Sobrancelhas/ }).click();

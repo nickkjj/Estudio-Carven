@@ -164,9 +164,7 @@ export function Options({
                 </span>
                 <span className="option-price">
                   {included ? "Incluído" : money(s.cents)}
-                  <small>
-                    {included ? "Sem acréscimo" : s.minutes + " min"}
-                  </small>
+                  {included && <small>Sem acréscimo</small>}
                 </span>
               </button>
             );
@@ -184,7 +182,7 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
           <div className="eyebrow">ESTÚDIO CARVEN</div>
           <h2>Nossos serviços</h2>
           <p className="muted">
-            Combine serviços e confira o preço e a duração do atendimento.
+            Combine os serviços e confira o valor do atendimento.
           </p>
           <Options {...props} />
         </div>
@@ -193,7 +191,6 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
           <div className="quick-quote">
             <div aria-live="polite">
               <strong>{money(quote.cents)}</strong>
-              <small>{quote.duration} min</small>
             </div>
             <a className="button" href="#agendar">
               {quote.services.length ? "Continuar" : "Agendar horário"}{" "}
