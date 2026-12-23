@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { State, Service, Booking, CustomerErrors } from "./domain";
+import type { State, Service, CustomerErrors } from "./domain";
 import {
   money,
   time,
@@ -13,9 +13,10 @@ import {
   seed,
   validateCustomer,
 } from "./domain";
-import { load, save, update, reserve, cancel } from "./repository";
+import { load, save, update, reserve } from "./repository";
 import { Hero, Catalog, Icon, Options, instagram, map } from "./Studio";
 import { Management } from "./Management";
+import { CustomerBookings } from "./CustomerBookings";
 
 import { BookingModal } from "./BookingModal";
 
@@ -233,11 +234,7 @@ export function App() {
                 Novo agendamento ↗
               </a>
             </div>
-            <BookingList
-              bookings={state.bookings.filter((x) => !x.demo)}
-              state={state}
-              onCancel={(id) => change(() => cancel(id))}
-            />
+            <CustomerBookings state={state} change={change} />
           </section>
         )}
         {page === "gestao" && <Management state={state} change={change} />}
@@ -708,86 +705,5 @@ function BookingFlow({
         </aside>
       </div>
     </section>
-  );
-}
-export function BookingList({
-  bookings,
-  state,
-  onCancel,
-  showTiming = false,
-}: {
-  bookings: Booking[];
-  state: State;
-  onCancel: (id: string) => void;
-  showTiming?: boolean;
-}) {
-  const [confirm, setConfirm] = useState("");
-  return (
-    <div className="booking-list">
-      {!bookings.length && (
-        <div className="empty">
-          <h2>Sua agenda está livre.</h2>
-          <p>Escolha os serviços e reserve seu horário.</p>
-          <a className="button" href="#agendar">
-            Agendar horário ↗
-          </a>
-        </div>
-      )}
-      {[...bookings].reverse().map((b) => (
-        <article className="reservation" key={b.id}>
-          <div className="reservation-top">
-            <p className="eyebrow">{b.cancelled ? "CANCELADO" : "AGENDADO"}</p>
-            <span>
-              {money(b.cents)}
-              {showTiming && ` · ${b.end - b.start} min`}
-            </span>
-          </div>
-          <h2>
-            {prettyDate(b.date)} · {time(b.start)}
-            {showTiming && `—${time(b.end)}`}
-          </h2>
-          <p>
-            {state.professionals.find((p) => p.id === b.professional)?.name} ·{" "}
-            {b.customer}
-          </p>
-          <p>
-            <strong>{b.services.map((s) => s.name).join(" + ")}</strong>
-          </p>
-          {b.services.some((s) => s.includes.includes("edge")) && (
-            <small>Acabamento (Pezinho) incluído no corte.</small>
-          )}
-          <details>
-            <summary>Ver detalhes do agendamento</summary>
-            <ul>
-              {b.services.map((s) => (
-                <li key={s.id}>
-                  {s.name} · {money(s.cents)}
-                  {showTiming && ` · ${s.minutes} min`}
-                </li>
-              ))}
-            </ul>
-          </details>
-          {!b.cancelled &&
-            (confirm === b.id ? (
-              <div className="actions">
-                <p>Cancelar este agendamento?</p>
-                <button
-                  onClick={() => {
-                    onCancel(b.id);
-                    setConfirm("");
-                  }}
-                >
-                  Sim, cancelar reserva
-                </button>
-                <button onClick={() => setConfirm("")}>Manter reserva</button>
-              </div>
-            ) : (
-              <button className="secondary" onClick={() => setConfirm(b.id)}>
-                Cancelar reserva
-              </button>
-            ))}
-        </article>
-      ))}
-    </div>
   );
 }

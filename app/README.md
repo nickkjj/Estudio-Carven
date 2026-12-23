@@ -40,6 +40,8 @@ npm run test:browser
 - `src/repository.ts`: leitura/gravação local, revalidação da reserva sobre o estado mais recente, snapshots e cancelamento. Falhas de gravação são apresentadas sem confirmação fictícia.
 - `src/App.tsx`: website, navegação por hash, seleção/revisão, lista de reservas.
 - `src/Management.tsx`: agenda, ausências por data, habilidades, escala/pausa recorrente individual, valores/durações/inclusões e contatos futuros.
+- `src/Agenda.tsx` e `calendarProjection.ts`: calendário mensal e projeção dos intervalos reais da agenda, sem alterar a disponibilidade de reserva.
+- `src/CustomerBookings.tsx` e `Bookings.tsx`: filtros do cliente, detalhes e cancelamento com confirmação e retorno de persistência.
 - `src/Studio.tsx`: abertura, catálogo e seleção compartilhada com a reserva. A versão publicada usa um resumo de serviços e valor, sem prévia 3D. A branch `backup` preserva a implementação anterior com a caveira.
 
 Nome precisa conter texto depois de remover espaços externos. Telefone aceita de 10 a 15 dígitos, espaços, parênteses, hífen e prefixo +. O protótipo valida formato, sem consultar o WhatsApp.
@@ -64,6 +66,12 @@ WhatsApp **e** e-mail têm registros simulados, nunca envios reais. A prévia id
 Publicado em https://estudio-carven-gamma.vercel.app/ na Vercel, com o repositório nickkjj/Estudio-Carven conectado à branch main. Root Directory `app`, Build Command `npm run build`, Install Command `npm ci`, Output Directory `dist`, Node.js 24. Navegação por hash dispensa rewrite SPA. Cloudflare Workers Static Assets + API e D1 permanece alternativa futura. Próxima fase requer catálogo/contatos/escalas validados, API e banco compartilhados, autenticação, proteção de concorrência e contratos de WhatsApp/e-mail.
 
 ## Limites de validação
+
+Agenda V2: gestão abre no dia comercial atual, com toda a equipe e todos os status. Dia conserva a data selecionada; Todos os agendamentos lista todas as datas em ordem crescente de data/início, mantendo filtros de profissional/status. O calendário marca reservas ativas de clientes, conforme o profissional; cancelados não contam. Reservas seed não entram na lista ou contagens, mas continuam ocupando a grade como “Ocupado”. Pausas, ausências e escala aparecem como bloqueios; janelas de início passadas aparecem como encerradas. A projeção usa fronteiras reais, inclusive minutos fora da grade de dez minutos, e preserva reservas fora de um expediente editado. O relógio da tela é atualizado a cada 30 segundos; a confirmação continua revalidando a disponibilidade atual no repositório.
+
+No cliente, Próximos inclui atendimentos em andamento até o término interno e ordena por início crescente. Anteriores e Cancelados usam início decrescente. A duração e o término permanecem internos. Cancelar mantém feedback visível mesmo quando o item sai do filtro atual; falha de gravação conserva a confirmação e mostra o erro.
+
+`node --experimental-strip-types tests/agenda-browser.mjs` verifica a V2 com fixtures isoladas nos três motores e salva evidências em `test-results/agenda-v2-dev/`. Usa por padrão o build em `127.0.0.1:4173`; `CARVEN_URL` permite outro endereço local. `npm test` inclui domínio, calendário e comparação minuto a minuto da projeção com disponibilidade.
 
 O agendamento abre em um modal com etapas de serviços, profissional/horário e revisão. Todas as telas do cliente omitem duração, minutos e horário de término. A seleção e a reserva mostram a data e o início do atendimento. A duração continua sendo usada para calcular disponibilidade e permanece visível na gestão. Por solicitação de Nicolas, a interface não exibe avisos de demonstração, estimativas ou confirmação comercial. As notas de origem e as limitações técnicas permanecem nos dados e nesta documentação. As prévias de notificações simuladas ficaram restritas aos registros internos, sem indicar envios ao cliente.
 

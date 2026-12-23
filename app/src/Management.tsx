@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { State } from "./domain";
 import { minutes, time, today } from "./domain";
-import { update, cancel } from "./repository";
-import { BookingList } from "./App";
+import { update } from "./repository";
+import { Agenda } from "./Agenda";
 export function Management({
   state,
   change,
@@ -17,16 +17,6 @@ export function Management({
   const [end, setEnd] = useState("13:00");
   const [reason, setReason] = useState("Indisponível");
   const [message, setMessage] = useState("");
-  const [agendaProfessional, setAgendaProfessional] = useState("");
-  const [agendaDate, setAgendaDate] = useState("");
-  const appointments = state.bookings
-    .filter(
-      (b) =>
-        !b.demo &&
-        (!agendaProfessional || b.professional === agendaProfessional) &&
-        (!agendaDate || b.date === agendaDate),
-    )
-    .sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
   return (
     <section className="content management">
       <p className="eyebrow">GESTÃO</p>
@@ -58,56 +48,7 @@ export function Management({
         ))}
       </div>
       <p role="status">{message}</p>
-      {tab === "agenda" && (
-        <>
-          <div className="agenda-filters">
-            <label className="field">
-              Data
-              <input
-                type="date"
-                value={agendaDate}
-                onChange={(e) => setAgendaDate(e.target.value)}
-              />
-            </label>
-            <label className="field">
-              Profissional
-              <select
-                value={agendaProfessional}
-                onChange={(e) => setAgendaProfessional(e.target.value)}
-              >
-                <option value="">Toda a equipe</option>
-                {state.professionals.map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className="secondary"
-              onClick={() => {
-                setAgendaProfessional("");
-                setAgendaDate("");
-              }}
-            >
-              Limpar filtros
-            </button>
-          </div>
-          <h2>
-            Agendamentos <span>({appointments.length})</span>
-          </h2>
-          {!appointments.length ? (
-            <p className="muted">Nenhum agendamento para estes filtros.</p>
-          ) : (
-            <BookingList
-              bookings={appointments}
-              showTiming
-              state={state}
-              onCancel={(id) => change(() => cancel(id))}
-            />
-          )}
-        </>
-      )}
+      {tab === "agenda" && <Agenda state={state} change={change} />}
       {tab === "ausencias" && (
         <>
           <h2>Bloquear um intervalo</h2>

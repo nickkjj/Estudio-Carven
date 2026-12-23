@@ -135,6 +135,11 @@ for (const [name, engine] of [
   );
   await click(page, "Cancelar reserva");
   await click(page, "Sim, cancelar reserva");
+  assert.match(
+    await page.locator(".agenda-feedback").innerText(),
+    /Reserva cancelada/,
+  );
+  await page.getByRole("button", { name: /^Cancelados/ }).click();
   assert.ok(
     (await page.locator(".reservation").innerText()).includes("CANCELADO"),
   );
