@@ -2,6 +2,8 @@
 
 Protótipo de website, orçamento e agendamento para o Estúdio Carven.
 
+Publicado em [estudio-carven-gamma.vercel.app](https://estudio-carven-gamma.vercel.app/).
+
 A aplicação está em [app/](app/), com instruções de execução e limites em [app/README.md](app/README.md).
 
 ## Executar localmente
@@ -25,7 +27,7 @@ npm run build
 
 ## Preparação para hospedagem
 
-Para uma futura publicação na Vercel, usar `app` como Root Directory, `npm run build` como Build Command e `dist` como Output Directory. Nenhum deploy foi realizado.
+O projeto está conectado à Vercel e à branch `main` deste repositório. A configuração usa `app` como Root Directory, `npm run build` como Build Command, `npm ci` para instalar, `dist` como Output Directory e Node.js 24. Atualizações na branch de produção geram novos deploys.
 
 ## Estado do protótipo
 

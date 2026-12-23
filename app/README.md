@@ -62,7 +62,7 @@ WhatsApp **e** e-mail têm registros simulados, nunca envios reais. A prévia id
 
 ## Hospedagem futura
 
-Compatível com hospedagem estática. Para Vercel, Root Directory `app`, Build Command `npm run build`, Output Directory `dist`. Navegação por hash dispensa rewrite SPA. Nenhum deploy ou integração Git foi realizado. Cloudflare Workers Static Assets + API e D1 permanece alternativa futura; não há bindings, Worker ou banco nesta versão. Próxima fase requer catálogo/contatos/escalas validados, API e banco compartilhados, autenticação, proteção de concorrência e contratos de WhatsApp/e-mail.
+Publicado em https://estudio-carven-gamma.vercel.app/ na Vercel, com o repositório nickkjj/Estudio-Carven conectado à branch main. Root Directory `app`, Build Command `npm run build`, Install Command `npm ci`, Output Directory `dist`, Node.js 24. Navegação por hash dispensa rewrite SPA. Cloudflare Workers Static Assets + API e D1 permanece alternativa futura. Próxima fase requer catálogo/contatos/escalas validados, API e banco compartilhados, autenticação, proteção de concorrência e contratos de WhatsApp/e-mail.
 
 ## Limites de validação
 
