@@ -1,0 +1,20 @@
+# Aplicação e documentação do repositório
+/referencias/
+/outputs/
+
+# Dependências e artefatos locais
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.vercel/
+.wrangler/
+
+# Configuração local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
