@@ -15,36 +15,34 @@ export function Management({
   const [date, setDate] = useState(today());
   const [start, setStart] = useState("12:00");
   const [end, setEnd] = useState("13:00");
-  const [reason, setReason] = useState("Ausência demonstrativa");
+  const [reason, setReason] = useState("Indisponível");
   const [message, setMessage] = useState("");
   const [agendaProfessional, setAgendaProfessional] = useState("");
   const [agendaDate, setAgendaDate] = useState("");
   const appointments = state.bookings
     .filter(
       (b) =>
+        !b.demo &&
         (!agendaProfessional || b.professional === agendaProfessional) &&
         (!agendaDate || b.date === agendaDate),
     )
     .sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
   return (
     <section className="content management">
-      <p className="eyebrow">GESTÃO · DEMONSTRAÇÃO LOCAL</p>
+      <p className="eyebrow">GESTÃO</p>
       <div className="section-head">
         <h1>Painel do estúdio</h1>
         <a href="#agendar" className="button">
           Novo agendamento ↗
         </a>
       </div>
-      <p className="muted">
-        Agenda e escalas ilustrativas. Alterações ficam salvas neste navegador.
-      </p>
       <div className="tabs">
         {[
           ["agenda", "Agenda"],
           ["ausencias", "Ausências"],
           ["equipe", "Habilidades e escalas"],
           ["catalogo", "Serviços e expediente"],
-          ["contatos", "Contatos futuros"],
+          ["contatos", "Contatos"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -103,6 +101,7 @@ export function Management({
           ) : (
             <BookingList
               bookings={appointments}
+              showTiming
               state={state}
               onCancel={(id) => change(() => cancel(id))}
             />
@@ -138,9 +137,7 @@ export function Management({
                   })),
                 )
               )
-                setMessage(
-                  "Ausência demonstrativa salva. Reservas existentes permanecem visíveis; revise a agenda.",
-                );
+                setMessage("Ausência salva.");
             }}
           >
             <label className="field">
@@ -194,7 +191,7 @@ export function Management({
                 onChange={(e) => setReason(e.target.value)}
               />
             </label>
-            <button className="button">Salvar ausência local</button>
+            <button className="button">Salvar ausência</button>
           </form>
           <div className="block-list">
             {state.blocks.map((b) => (
@@ -206,7 +203,8 @@ export function Management({
                   }
                 </strong>
                 <p>
-                  {b.date} · {time(b.start)}—{time(b.end)} · {b.reason}
+                  {b.date} · {time(b.start)}—{time(b.end)} ·{" "}
+                  {b.id === "demo-block" ? "Indisponível" : b.reason}
                 </p>
                 <button
                   onClick={() =>
@@ -227,11 +225,9 @@ export function Management({
       )}
       {tab === "equipe" && (
         <>
-          <h2>Habilidades e escalas ilustrativas</h2>
+          <h2>Habilidades e escalas</h2>
           <p className="muted">
-            Não representam habilitações reais. Pausa opcional única por dia,
-            recorrente de segunda a sábado. Reservas já existentes não são
-            alteradas.
+            Defina os serviços, horários e pausas de cada profissional.
           </p>
           <div className="admin-grid">
             {state.professionals.map((p) => (
@@ -281,7 +277,7 @@ export function Management({
                   );
                   setMessage(
                     saved
-                      ? "Habilidades e escala demonstrativas atualizadas."
+                      ? "Habilidades e escala atualizadas."
                       : "Não foi possível salvar as habilidades e escala.",
                   );
                 }}
@@ -346,12 +342,7 @@ export function Management({
       )}
       {tab === "catalogo" && (
         <>
-          <h2>Valores, durações e expediente da demo</h2>
-          <p className="muted">
-            Não substitui a validação comercial. Relação confirmada: Cabelo
-            inclui Pezinho. Outras inclusões podem ser exercitadas abaixo; não
-            são regras comerciais aprovadas. Evite relações circulares.
-          </p>
+          <h2>Serviços e expediente</h2>
           <form
             className="admin-card"
             onSubmit={(e) => {
@@ -364,9 +355,7 @@ export function Management({
                 return;
               }
               if (change(() => update((s) => ({ ...s, open, close }))))
-                setMessage(
-                  "Expediente demonstrativo salvo. Domingo continua indisponível.",
-                );
+                setMessage("Expediente atualizado.");
             }}
           >
             <div className="form-row">
@@ -442,7 +431,6 @@ export function Management({
                 }}
               >
                 <h3>{s.name}</h3>
-                {s.note && <p className="estimate">{s.note}</p>}
                 <div className="form-row">
                   <label className="field">
                     Preço (R$)
@@ -483,9 +471,6 @@ export function Management({
                           disabled={s.id === "hair" && x.id === "edge"}
                         />
                         {x.name}
-                        {s.id === "hair" && x.id === "edge"
-                          ? " (confirmado)"
-                          : ""}
                       </label>
                     ))}
                 </details>
@@ -497,11 +482,7 @@ export function Management({
       )}
       {tab === "contatos" && (
         <>
-          <h2>Atendimento futuro</h2>
-          <p className="muted">
-            Campos preparados para a próxima etapa. Nenhuma integração ou envio
-            é executado. Canal confirmado: Instagram @estudiocarven.
-          </p>
+          <h2>Contatos de atendimento</h2>
           <form
             className="admin-form"
             onSubmit={(e) => {
@@ -516,7 +497,7 @@ export function Management({
                   })),
                 )
               )
-                setMessage("Configuração local salva. Sem envios reais.");
+                setMessage("Contatos atualizados.");
             }}
           >
             <label className="field">
@@ -535,7 +516,7 @@ export function Management({
                 defaultValue={state.contactEmail}
               />
             </label>
-            <button className="button">Salvar contatos da demo</button>
+            <button className="button">Salvar contatos</button>
           </form>
         </>
       )}

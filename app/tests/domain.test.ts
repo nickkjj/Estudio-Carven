@@ -194,7 +194,7 @@ test("business weekend follows São Carlos even with a visitor a day ahead", () 
 test("write failure does not confirm a booking; corrupt storage reports failure", () => {
   data.clear();
   data.set(STORAGE_KEY, "bad");
-  assert.throws(() => load(), /ler a agenda/);
+  assert.throws(() => load(), /carregar os agendamentos/);
   data.clear();
   Object.defineProperty(globalThis.localStorage, "setItem", {
     value: () => {

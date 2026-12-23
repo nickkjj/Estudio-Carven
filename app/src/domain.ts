@@ -119,9 +119,7 @@ export function normalize(ids: string[], catalog: Service[]) {
     );
     if (alternative) {
       selected = selected.filter((x) => x.id !== alternative.id);
-      notices.push(
-        `${s.name} substituiu ${alternative.name}: alternativas nesta demonstração.`,
-      );
+      notices.push(`${s.name} substituiu ${alternative.name}.`);
     }
     if (!selected.some((x) => x.id === id)) selected.push(s);
   }

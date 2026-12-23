@@ -24,7 +24,7 @@ export function load(): State {
     return s;
   } catch {
     throw new Error(
-      "Não foi possível ler a agenda local. Preserve os dados e verifique o armazenamento do navegador.",
+      "Não foi possível carregar os agendamentos. Preserve os dados e verifique o armazenamento do navegador.",
     );
   }
 }

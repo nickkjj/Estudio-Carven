@@ -76,16 +76,26 @@ for (const [name, engine] of [
       .getAttribute("aria-expanded"),
     "false",
   );
+  await page.goto(base + "#agendar");
+  await page
+    .getByRole("dialog", { name: "Agendar horário", exact: true })
+    .waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+  assert.equal(await page.evaluate(() => document.body.style.overflow), "");
   await select(page);
-  assert.ok((await page.locator(".summary").innerText()).includes("75,00"));
-  assert.ok((await page.locator(".summary").innerText()).includes("80 min"));
+  assert.match(await page.locator(".review-total").innerText(), /75,00/);
+  assert.doesNotMatch(
+    await page.locator("dialog").innerText(),
+    /\d+\s*min|duração/i,
+  );
   await page.screenshot({
     path: `test-results/${name}-review-light.png`,
     fullPage: true,
   });
   await page.locator("#booking-customer").fill("   ");
   await page.locator("#booking-phone").fill("x");
-  await click(page, "Confirmar reserva local ↗");
+  await click(page, "Agendar atendimento ↗");
   assert.equal(await page.locator("[aria-invalid=true]").count(), 2);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("carven-demo-v1")),
@@ -97,11 +107,8 @@ for (const [name, engine] of [
   await page
     .getByRole("textbox", { name: "WhatsApp (com DDD)", exact: true })
     .fill("+55 (16) 99999-1234");
-  assert.match(
-    await page.locator(".review-total").innerText(),
-    /75,00.*80 min/,
-  );
-  await click(page, "Confirmar reserva local ↗");
+  assert.match(await page.locator(".review-total").innerText(), /75,00/);
+  await click(page, "Agendar atendimento ↗");
   await page.waitForURL("**/#reservas");
   await page.reload();
   await page.locator(".reservation").waitFor();
@@ -110,22 +117,18 @@ for (const [name, engine] of [
     () => document.documentElement.dataset.theme === "light",
   );
   await page.locator("summary").click();
-  assert.ok(
-    (await page.locator(".reservation").innerText()).includes(
-      "WhatsApp · Simulado",
-    ),
+  assert.doesNotMatch(
+    await page.locator(".reservation").innerText(),
+    /simulad|demonstra|fictíci|a confirmar/i,
   );
-  assert.ok(
-    (await page.locator(".reservation").innerText()).includes(
-      "E-mail · Simulado",
-    ),
+  assert.doesNotMatch(
+    await page.locator(".reservation").innerText(),
+    /\d+\s*min/,
   );
   await click(page, "Cancelar reserva");
   await click(page, "Sim, cancelar reserva");
   assert.ok(
-    (await page.locator(".reservation").innerText()).includes(
-      "CANCELADO LOCALMENTE",
-    ),
+    (await page.locator(".reservation").innerText()).includes("CANCELADO"),
   );
   // A concurrent local update arrives after review; the repository must reread before confirmation.
   await select(page);
@@ -141,7 +144,7 @@ for (const [name, engine] of [
     });
     localStorage.setItem("carven-demo-v1", JSON.stringify(s));
   });
-  await click(page, "Confirmar reserva local ↗");
+  await click(page, "Agendar atendimento ↗");
   assert.ok(
     (await page.getByRole("alert").innerText()).includes(
       "não está mais disponível",
@@ -220,7 +223,7 @@ await page.goto(base + "#gestao");
 await click(page, "Ausências");
 await page.getByRole("combobox").selectOption("leo");
 await page.getByLabel("Data", { exact: true }).fill("2099-12-23");
-await click(page, "Salvar ausência local");
+await click(page, "Salvar ausência");
 assert.ok((await page.getByRole("status").innerText()).includes("salva"));
 await page.reload();
 await click(page, "Ausências");

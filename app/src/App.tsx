@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { State, Service, Booking, CustomerErrors } from "./domain";
 import {
   money,
@@ -17,6 +17,8 @@ import { load, save, update, reserve, cancel } from "./repository";
 import { Hero, Catalog, Icon, Options, Visual, instagram, map } from "./Studio";
 import { Management } from "./Management";
 
+import { BookingModal } from "./BookingModal";
+
 export function App() {
   const [error, setError] = useState("");
   const [state, setState] = useState<State>(() => {
@@ -27,6 +29,10 @@ export function App() {
     }
   });
   const [page, setPage] = useState(location.hash.slice(1) || "inicio");
+  const returnPage = useRef(page === "agendar" ? "inicio" : page);
+  useEffect(() => {
+    if (page !== "agendar") returnPage.current = page;
+  }, [page]);
   const [menu, setMenu] = useState(false);
   const [theme, setTheme] = useState(() => {
     try {
@@ -168,7 +174,7 @@ export function App() {
           </a>
         </nav>
       </header>
-      {error && (
+      {error && page !== "agendar" && (
         <div className="global-error" role="alert">
           {error}
           <button aria-label="Fechar aviso" onClick={() => setError("")}>
@@ -177,7 +183,7 @@ export function App() {
         </div>
       )}
       <main id="conteudo" tabIndex={-1}>
-        {page === "inicio" && <Hero />}
+        {(page === "inicio" || page === "agendar") && <Hero />}
         {(page === "inicio" || page === "servicos") && (
           <Catalog
             services={state.services}
@@ -195,34 +201,38 @@ export function App() {
         {page === "equipe" && <Team state={state} />}
         {page === "visite" && <Visit />}
         {page === "agendar" && (
-          <BookingFlow
-            state={state}
-            ids={ids}
-            quote={quote}
-            toggle={toggle}
-            notice={notice}
-            change={change}
-            onDone={() => {
-              setIds([]);
-              location.hash = "reservas";
+          <BookingModal
+            error={error}
+            onClose={() => {
+              setError("");
+              location.hash = returnPage.current;
             }}
-          />
+          >
+            <BookingFlow
+              state={state}
+              ids={ids}
+              quote={quote}
+              toggle={toggle}
+              notice={notice}
+              change={change}
+              onDone={() => {
+                setIds([]);
+                location.hash = "reservas";
+              }}
+            />
+          </BookingModal>
         )}
         {page === "reservas" && (
           <section className="content">
             <div className="section-head">
               <div>
-                <p className="eyebrow">SUA AGENDA LOCAL</p>
+                <p className="eyebrow">SUA AGENDA</p>
                 <h1>Meus agendamentos.</h1>
               </div>
               <a className="button" href="#agendar">
                 Novo agendamento ↗
               </a>
             </div>
-            <p className="muted">
-              Demonstração: estas reservas existem apenas neste navegador.
-              Nenhuma mensagem foi enviada.
-            </p>
             <BookingList
               bookings={state.bookings.filter((x) => !x.demo)}
               state={state}
@@ -261,8 +271,7 @@ export function App() {
         <a href={instagram} target="_blank" rel="noreferrer">
           Instagram ↗
         </a>
-        <a href="#gestao">Gestão demo</a>
-        <small>Protótipo · sem reservas ou envios reais</small>
+        <a href="#gestao">Gestão</a>
       </footer>
     </>
   );
@@ -272,10 +281,7 @@ function Team({ state }: { state: State }) {
     <section className="content team">
       <p className="eyebrow">PROFISSIONAIS</p>
       <h2>Nossa equipe</h2>
-      <p className="muted">
-        Escolha um profissional durante o agendamento. Habilitações e escalas
-        individuais são ilustrativas neste protótipo.
-      </p>
+      <p className="muted">Escolha um profissional durante o agendamento.</p>
       <div className="team-grid">
         {state.professionals.map((p) => (
           <article key={p.id}>
@@ -320,19 +326,12 @@ function Visit() {
         </p>
         <hr />
         <h3>Segunda a sábado</h3>
-        <p>
-          09h às 19h
-          <br />
-          <small>Domingo: disponibilidade a confirmar.</small>
-        </p>
+        <p>09h às 19h</p>
         <hr />
         <p>Dinheiro · Cartão de crédito e débito</p>
         <a href={instagram} target="_blank" rel="noreferrer">
           Fale com o estúdio pelo Instagram ↗
         </a>
-        <p className="muted">
-          Telefone e e-mail de atendimento serão informados pelo estúdio.
-        </p>
       </div>
     </section>
   );
@@ -381,14 +380,15 @@ function BookingFlow({
   useEffect(() => {
     setStart(null);
   }, [professional, date]);
-  const next = () => {
-    setStep(step + 1);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
+  useEffect(() => {
+    document.querySelector(".modal-scroll")?.scrollTo(0, 0);
+    document.querySelector<HTMLElement>(".booking h1")?.focus();
+  }, [step]);
+  const next = () => setStep(step + 1);
   return (
-    <section className="content booking">
-      <p className="eyebrow">AGENDAMENTO DE DEMONSTRAÇÃO</p>
-      <h1>Agendar horário</h1>
+    <section className={`content booking booking-step-${step}`}>
+      <p className="eyebrow">SEU ATENDIMENTO</p>
+      <h1 tabIndex={-1}>Agendar horário</h1>
       <ol className="steps">
         {["Serviços", "Profissional e horário", "Revisar e reservar"].map(
           (s, i) => (
@@ -428,9 +428,7 @@ function BookingFlow({
             <>
               <h2>Quem cuida de você?</h2>
               <p className="muted">
-                Um único profissional para todo o atendimento. Habilidades e
-                pausas abaixo são dados de demonstração, editáveis na Gestão
-                demo.
+                Um único profissional para todo o atendimento.
               </p>
               <div className="professionals">
                 {state.professionals.map((p) => (
@@ -445,7 +443,7 @@ function BookingFlow({
                     <small>
                       {eligible.some((x) => x.id === p.id)
                         ? "Compatível com sua seleção"
-                        : "Não atende esta combinação na demo"}
+                        : "Não atende esta combinação"}
                     </small>
                   </button>
                 ))}
@@ -453,7 +451,7 @@ function BookingFlow({
               {!eligible.length && (
                 <p role="status">
                   Nenhum profissional habilitado para todos os serviços. Altere
-                  a seleção ou ajuste as habilidades na Gestão demo.
+                  a seleção ou ajuste as habilidades na Gestão.
                 </p>
               )}
               <label className="field">
@@ -484,8 +482,7 @@ function BookingFlow({
                   ))}
                   {!availableSlots.length && (
                     <p role="status">
-                      Sem intervalos compatíveis nesta data. Tente outro dia.
-                      Domingo ainda não tem disponibilidade confirmada.
+                      Nenhum horário disponível nesta data. Escolha outro dia.
                     </p>
                   )}
                 </div>
@@ -512,17 +509,12 @@ function BookingFlow({
                   {state.professionals.find((p) => p.id === professional)?.name}
                 </strong>
                 <p>
-                  {prettyDate(date)} · {time(start!)} às{" "}
-                  {time(start! + quote.duration)}
+                  {prettyDate(date)} · {time(start!)}
                 </p>
                 <ul>
                   {quote.services.map((s) => (
                     <li key={s.id}>
-                      {s.name}{" "}
-                      <span>
-                        {money(s.cents)} · {s.minutes} min
-                      </span>
-                      {s.note && <small className="estimate">{s.note}</small>}
+                      {s.name} <span>{money(s.cents)}</span>
                     </li>
                   ))}
                 </ul>
@@ -537,10 +529,8 @@ function BookingFlow({
                   </p>
                 )}
                 <div className="review-total">
-                  <span>Total de referência</span>
-                  <strong>
-                    {money(quote.cents)} · {quote.duration} min
-                  </strong>
+                  <span>Total</span>
+                  <strong>{money(quote.cents)}</strong>
                 </div>
               </div>
               <form
@@ -578,10 +568,6 @@ function BookingFlow({
                   }
                 }}
               >
-                <p className="muted">
-                  Use dados fictícios para testar. Nenhuma mensagem real será
-                  enviada.
-                </p>
                 <div className="field">
                   <label htmlFor="booking-customer">Seu nome</label>
                   <input
@@ -673,10 +659,6 @@ function BookingFlow({
                     )}
                   </div>
                 </div>
-                <p className="muted">
-                  Ao confirmar, uma reserva de demonstração será salva neste
-                  navegador. WhatsApp e e-mail terão apenas prévias simuladas.
-                </p>
                 <div className="actions">
                   <button
                     type="button"
@@ -686,7 +668,7 @@ function BookingFlow({
                     ← Alterar horário
                   </button>
                   <button className="button" type="submit">
-                    Confirmar reserva local ↗
+                    Agendar atendimento ↗
                   </button>
                 </div>
               </form>
@@ -720,13 +702,12 @@ function BookingFlow({
             )}
             <div className="total">
               <span>
-                Total de referência<strong>{money(quote.cents)}</strong>
+                Total<strong>{money(quote.cents)}</strong>
               </span>
               <span>
                 Duração<strong>{quote.duration} min</strong>
               </span>
             </div>
-            <small>Sem cobrança online. Valores sujeitos à validação.</small>
           </div>
         </aside>
       </div>
@@ -737,10 +718,12 @@ export function BookingList({
   bookings,
   state,
   onCancel,
+  showTiming = false,
 }: {
   bookings: Booking[];
   state: State;
   onCancel: (id: string) => void;
+  showTiming?: boolean;
 }) {
   const [confirm, setConfirm] = useState("");
   return (
@@ -748,7 +731,7 @@ export function BookingList({
       {!bookings.length && (
         <div className="empty">
           <h2>Sua agenda está livre.</h2>
-          <p>Monte seu atendimento para testar uma reserva.</p>
+          <p>Escolha os serviços e reserve seu horário.</p>
           <a className="button" href="#agendar">
             Agendar horário ↗
           </a>
@@ -757,19 +740,15 @@ export function BookingList({
       {[...bookings].reverse().map((b) => (
         <article className="reservation" key={b.id}>
           <div className="reservation-top">
-            <p className="eyebrow">
-              {b.cancelled
-                ? "CANCELADO LOCALMENTE"
-                : b.demo
-                  ? "RESERVA FICTÍCIA"
-                  : "CONFIRMADO NESTE NAVEGADOR"}
-            </p>
+            <p className="eyebrow">{b.cancelled ? "CANCELADO" : "AGENDADO"}</p>
             <span>
-              {money(b.cents)} · {b.end - b.start} min
+              {money(b.cents)}
+              {showTiming && ` · ${b.end - b.start} min`}
             </span>
           </div>
           <h2>
-            {prettyDate(b.date)} · {time(b.start)}—{time(b.end)}
+            {prettyDate(b.date)} · {time(b.start)}
+            {showTiming && `—${time(b.end)}`}
           </h2>
           <p>
             {state.professionals.find((p) => p.id === b.professional)?.name} ·{" "}
@@ -782,28 +761,20 @@ export function BookingList({
             <small>Acabamento (Pezinho) incluído em Cabelo.</small>
           )}
           <details>
-            <summary>Ver detalhes e avisos simulados</summary>
+            <summary>Ver detalhes do agendamento</summary>
             <ul>
               {b.services.map((s) => (
                 <li key={s.id}>
-                  {s.name} · {s.minutes} min · {money(s.cents)}
-                  {s.note && <small className="estimate">{s.note}</small>}
+                  {s.name} · {money(s.cents)}
+                  {showTiming && ` · ${s.minutes} min`}
                 </li>
               ))}
             </ul>
-            {b.notifications.map((n) => (
-              <div className="notification" key={n.channel}>
-                <strong>
-                  {n.channel} · {n.status}
-                </strong>
-                <p>{n.text}</p>
-              </div>
-            ))}
           </details>
           {!b.cancelled &&
             (confirm === b.id ? (
               <div className="actions">
-                <p>Cancelar esta reserva de demonstração?</p>
+                <p>Cancelar este agendamento?</p>
                 <button
                   onClick={() => {
                     onCancel(b.id);

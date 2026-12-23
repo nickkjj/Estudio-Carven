@@ -1598,3 +1598,156 @@ footer small {
     animation: none !important;
   }
 }
+
+.booking-modal {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--text);
+  width: min(1080px, 94vw);
+  max-width: none;
+  height: min(860px, 92vh);
+  height: min(860px, 92dvh);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 28px 100px #0008;
+}
+.booking-modal::backdrop {
+  background: #09080cbb;
+  backdrop-filter: blur(6px);
+}
+.booking-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex: none;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+.modal-bar button {
+  font-size: 27px;
+  line-height: 1;
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.modal-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  scrollbar-gutter: stable;
+}
+.booking-modal .booking {
+  padding: 25px 32px 32px;
+}
+.booking-modal h1 {
+  font-size: 39px;
+  outline: none;
+}
+.booking-modal .steps {
+  margin: 20px 0 28px;
+}
+.booking-modal .booking-grid {
+  gap: 28px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+}
+.booking-modal .scene,
+.booking-modal .poster-image {
+  height: 270px;
+}
+.booking-modal .booking-step-3 .booking-grid {
+  display: block;
+  max-width: 660px;
+  margin-inline: auto;
+}
+.booking-step-3 .booking-aside {
+  display: none;
+}
+.booking-modal .preview-top {
+  font-size: 16px;
+}
+.booking-modal .scene-caption {
+  padding-top: 6px;
+}
+.booking-modal .legend {
+  margin-top: 10px;
+  padding-block: 12px;
+}
+.booking-modal .service-option {
+  padding: 14px 12px;
+  gap: 10px;
+}
+.booking-modal .service-option strong {
+  font-size: 15px;
+}
+.booking-modal .actions .button {
+  margin-left: 0;
+}
+.booking-modal .booking-main > .button {
+  width: 100%;
+}
+@media (max-width: 700px) {
+  .booking-modal {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .modal-bar {
+    padding: 8px 20px;
+  }
+  .booking-modal .booking {
+    padding: 22px 20px 28px;
+  }
+  .booking-modal h1 {
+    font-size: 33px;
+  }
+  .booking-modal .booking-grid {
+    display: flex;
+  }
+  .booking-modal .booking-grid:has(.service-options) {
+    display: contents;
+  }
+  .booking-modal .booking-step-3 .booking-grid {
+    display: block;
+  }
+  .booking-modal .poster-image {
+    height: 128px;
+  }
+  .booking-modal .scene {
+    height: 230px;
+  }
+  .booking-modal .booking-aside {
+    top: -1px;
+    padding-top: 4px;
+  }
+  .booking-modal .steps {
+    gap: 8px;
+    margin: 14px 0 24px;
+  }
+  .booking-modal .steps button {
+    font-size: 11px;
+  }
+  .booking-modal .booking-main h2 {
+    font-size: 25px;
+  }
+  .booking-modal .actions {
+    gap: 10px;
+  }
+}

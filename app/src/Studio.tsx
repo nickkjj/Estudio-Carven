@@ -161,7 +161,6 @@ export function Options({
                       ? "Incluído na seleção, sem acréscimo"
                       : s.description}
                   </small>
-                  {s.note && <small className="estimate">{s.note}</small>}
                 </span>
                 <span className="option-price">
                   {included ? "Incluído" : money(s.cents)}
@@ -188,10 +187,6 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
             Combine serviços e confira o preço e a duração do atendimento.
           </p>
           <Options {...props} />
-          <small className="muted">
-            Valores de referência. Reservas de demonstração salvas neste
-            navegador.
-          </small>
         </div>
         <aside className="booking-aside">
           <Visual quote={quote} />
