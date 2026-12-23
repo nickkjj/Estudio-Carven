@@ -23,10 +23,7 @@ try {
     await page.locator("h1").waitFor();
     await shot("cover-" + width);
     await page.goto(base + "#servicos");
-    await page
-      .locator(width > 800 ? "canvas" : ".poster-image img")
-      .first()
-      .waitFor();
+    await page.locator(".quick-quote").waitFor();
     const select = async (s) =>
       page
         .locator(".service-option")
@@ -44,6 +41,7 @@ try {
     await page.locator(".steps").waitFor();
     await page.locator(".professionals").waitFor();
     await shot("step-" + width);
+    await page.getByRole("button", {name:"Fechar agendamento",exact:true}).click();
     if (width <= 800) await page.locator(".menu-toggle").click();
     await page.getByRole("button", { name: /Ativar tema/ }).click();
     await page.keyboard.press("Escape");

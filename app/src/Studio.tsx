@@ -1,7 +1,6 @@
 import { useState } from "react";
 import type { Service } from "./domain";
 import { money, normalize } from "./domain";
-import { Mannequin } from "./Preview";
 
 export const instagram = "https://www.instagram.com/estudiocarven/";
 export const map =
@@ -87,25 +86,6 @@ export function Hero() {
   );
 }
 type Quote = ReturnType<typeof normalize>;
-export function Visual({ quote }: { quote: Quote }) {
-  const regions = quote.services.map((s) => s.region);
-  if (quote.included.includes("edge")) regions.push("edge");
-  return (
-    <div className="preview">
-      <div className="preview-top">
-        <span>Seu visual</span>
-        <small>360°</small>
-      </div>
-      <Mannequin regions={regions} />
-      <div className="legend" aria-live="polite">
-        <i />
-        {quote.services.length
-          ? quote.services.map((s) => s.name).join(" · ")
-          : "Selecione um serviço para ver a região em roxo"}
-      </div>
-    </div>
-  );
-}
 const groups = ["Todos", "Cabelo", "Barba", "Detalhes"];
 export function Options({
   services,
@@ -187,7 +167,26 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
           <Options {...props} />
         </div>
         <aside className="booking-aside">
-          <Visual quote={quote} />
+          <div className="selection-summary">
+            <h3>Seu atendimento</h3>
+            {quote.services.length ? (
+              <ul>
+                {quote.services.map((s) => (
+                  <li key={s.id}>
+                    <span>{s.name}</span>
+                    <strong>{money(s.cents)}</strong>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                Selecione os serviços para montar seu atendimento.
+              </p>
+            )}
+            {quote.included.includes("edge") && (
+              <small>✓ Acabamento incluído no corte</small>
+            )}
+          </div>
           <div className="quick-quote">
             <div aria-live="polite">
               <strong>{money(quote.cents)}</strong>

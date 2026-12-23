@@ -1751,3 +1751,70 @@ footer small {
     gap: 10px;
   }
 }
+
+.selection-summary {
+  padding: 24px 24px 0;
+}
+.selection-summary h3 {
+  margin-bottom: 16px;
+}
+.selection-summary ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.selection-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.selection-summary small {
+  display: block;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.catalog .booking-aside {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.catalog .quick-quote {
+  margin: 0;
+  padding: 24px;
+}
+.booking-modal .booking-aside .summary {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+@media (max-width: 700px) {
+  .selection-summary {
+    padding: 16px 16px 0;
+  }
+  .selection-summary h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+  .selection-summary li {
+    font-size: 13px;
+    padding-block: 5px;
+  }
+  .catalog .quick-quote {
+    padding: 16px;
+  }
+  .catalog .booking-aside,
+  .booking:has(.service-options) .booking-aside {
+    position: static;
+  }
+  .booking-modal .booking-aside .summary {
+    padding: 8px 16px;
+  }
+  .booking-modal .booking-aside .total {
+    border: 0;
+  }
+}

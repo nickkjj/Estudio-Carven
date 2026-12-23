@@ -14,7 +14,7 @@ import {
   validateCustomer,
 } from "./domain";
 import { load, save, update, reserve, cancel } from "./repository";
-import { Hero, Catalog, Icon, Options, Visual, instagram, map } from "./Studio";
+import { Hero, Catalog, Icon, Options, instagram, map } from "./Studio";
 import { Management } from "./Management";
 
 import { BookingModal } from "./BookingModal";
@@ -676,7 +676,6 @@ function BookingFlow({
           )}
         </div>
         <aside className="booking-aside">
-          <Visual quote={quote} />
           <div className="summary">
             <h3>Seu atendimento</h3>
             {quote.services.length ? (

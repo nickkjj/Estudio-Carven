@@ -190,7 +190,7 @@ for (const [width, height] of [
   await page.setViewportSize({ width, height });
   await page.goto(base);
   await page.getByRole("heading", { name: /seu estilo/i }).waitFor();
-  if (width > 800) await page.locator("canvas").waitFor();
+  assert.equal(await page.locator("canvas").count(), 0, "No 3D preview");
   await page.screenshot({
     path: `test-results/layout-${width}-dark.png`,
     fullPage: true,
@@ -220,13 +220,7 @@ await page.keyboard.press("Tab");
 await page.keyboard.press("Enter");
 assert.equal(await page.evaluate(() => document.activeElement?.id), "conteudo");
 assert.equal(await page.locator("h1").count(), 1);
-await click(page, "Explorar em 3D");
-await page.locator("canvas").waitFor();
-await click(page, "Lado");
-await page.screenshot({
-  path: "test-results/mobile-3d-opt-in.png",
-  fullPage: true,
-});
+assert.equal(await page.locator("canvas").count(), 0);
 await page.goto(base + "#gestao");
 await click(page, "Ausências");
 await page.getByRole("combobox").selectOption("leo");

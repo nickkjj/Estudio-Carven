@@ -1,6 +1,6 @@
 # Estúdio Carven · protótipo local
 
-Website e demonstração de orçamento, agendamento e gestão. React + TypeScript + Vite + Three.js, sem backend e sem envio real. Todos os dados ficam neste navegador/origem, em `carven-demo-v1`. Não utilizar dados pessoais reais.
+Website e demonstração de orçamento, agendamento e gestão. React + TypeScript + Vite, sem backend e sem envio real. Todos os dados ficam neste navegador/origem, em `carven-demo-v1`. Não utilizar dados pessoais reais.
 
 ## Executar
 
@@ -32,7 +32,7 @@ $env:TMP=$env:TEMP
 npm run test:browser
 ```
 
-`node scripts/sculpt.mjs` gera a malha local do crânio. Com o servidor de desenvolvimento rodando, `node tests/capture.mjs --export` renderiza as camadas WebP do modelo. `node tests/visual.mjs` verifica a composição de serviços pelo catálogo e captura a interface de gestão e do cliente. `test-results/` contém evidências locais e não é público. A URL dos testes pode ser alterada por `CARVEN_URL`.
+`node tests/capture.mjs` captura a página inicial e o modal de agendamento. `node tests/visual.mjs` verifica a composição de serviços pelo catálogo e captura a interface de gestão e do cliente. `test-results/` contém evidências locais e não é público. A URL dos testes pode ser alterada por `CARVEN_URL`.
 
 ## Organização e regras
 
@@ -40,7 +40,7 @@ npm run test:browser
 - `src/repository.ts`: leitura/gravação local, revalidação da reserva sobre o estado mais recente, snapshots e cancelamento. Falhas de gravação são apresentadas sem confirmação fictícia.
 - `src/App.tsx`: website, navegação por hash, seleção/revisão, lista de reservas.
 - `src/Management.tsx`: agenda, ausências por data, habilidades, escala/pausa recorrente individual, valores/durações/inclusões e contatos futuros.
-- `src/Studio.tsx` reúne a abertura, o catálogo e a seleção compartilhada com a reserva. A prévia em `src/Preview.tsx`, `src/Poster.tsx`, `src/Sculpture.ts` e `src/Mannequin.tsx` usa Three em módulo separado. No celular, a imagem responde à seleção por camadas pré-renderizadas. O giro em 3D só carrega ao tocar em Explorar em 3D. O fluxo funciona sem WebGL. Renderização apenas por interação/resize/seleção; sem loop, rotação automática ou animação. DPR limitado a 1,5. Recursos liberados ao desmontar.
+- `src/Studio.tsx`: abertura, catálogo e seleção compartilhada com a reserva. A versão publicada usa um resumo de serviços e valor, sem prévia 3D. A branch `backup` preserva a implementação anterior com a caveira.
 
 Nome precisa conter texto depois de remover espaços externos. Telefone aceita de 10 a 15 dígitos, espaços, parênteses, hífen e prefixo +. O protótipo valida formato, sem consultar o WhatsApp.
 
@@ -55,7 +55,6 @@ WhatsApp **e** e-mail têm registros simulados, nunca envios reais. A prévia id
 ## Marca e ativos
 
 - `public/logo.jpg`: cópia integral sem edição de `referencias/marca/logo-original.jpg`, fornecida por Nicolas. Proporção/fundo/desenho preservados; exibida com proporção quadrada em cabeçalho e rodapé.
-- `public/skull.bin` e `public/skull/*.webp` são criações próprias, geradas pelo script de escultura e pela renderização local da cena. A cor roxa indica a região do serviço, sem simular um resultado exato de corte.
 - `public/carven-*.webp` é uma foto editorial ilustrativa gerada por IA para o protótipo. Não retrata o estúdio, seus profissionais nem clientes reais.
 - Fontes Anton e Manrope via Fontsource em WOFF2 local, sem requisições externas/CDN. Tema carvão/roxo/lima com variante clara persistente. Cores são tradução da referência, sem alegação de códigos oficiais.
 - Endereço, equipe, expediente e meios de pagamento conforme capturas fornecidas. Perfil do Instagram não foi lido/importado. Nenhum depoimento ou foto do estabelecimento inventado.

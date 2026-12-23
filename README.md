@@ -31,10 +31,10 @@ O projeto está conectado à Vercel e à branch `main` deste repositório. A con
 
 ## Estado do protótipo
 
-Inclui catálogo combinável, orçamento, prévia visual de serviços, seleção de profissional e horário, reservas e gestão demonstrativas. Tema escuro e claro, interface móvel e visualização 3D opcional no celular.
+Inclui catálogo combinável, orçamento, seleção de profissional e horário, reservas e gestão demonstrativas. Tema escuro e claro e interface móvel. A versão com prévia 3D está preservada na [branch backup](https://github.com/nickkjj/Estudio-Carven/tree/backup).
 
 Os dados são salvos no navegador por localStorage. Os avisos de WhatsApp e e-mail são simulados. Preços estimados e escalas ilustrativas precisam de validação do estúdio antes do uso comercial.
 
-A foto de abertura é uma ilustração gerada para o protótipo. O modelo 3D e as prévias foram criados no projeto. A logo foi fornecida pelo responsável pelo projeto.
+A foto de abertura é uma ilustração gerada para o protótipo. A logo foi fornecida pelo responsável pelo projeto.
 
 Referências, planilhas, evidências de teste e arquivos locais permanecem fora do versionamento.
