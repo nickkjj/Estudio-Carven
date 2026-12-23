@@ -56,6 +56,8 @@ WhatsApp **e** e-mail têm registros simulados, nunca envios reais. A prévia id
 
 ## Marca e ativos
 
+- Ícones Font Awesome Free em `src/Icons.tsx`, com imports individuais dos pacotes oficiais e estilos locais. Os botões mantêm texto ou nome acessível, e os ícones decorativos ficam ocultos para leitores de tela. Evitar emojis e caracteres usados como ícones na interface.
+
 - `public/logo.jpg`: cópia integral sem edição de `referencias/marca/logo-original.jpg`, fornecida por Nicolas. Proporção/fundo/desenho preservados; exibida com proporção quadrada em cabeçalho e rodapé.
 - `public/carven-*.webp` é uma foto editorial ilustrativa gerada por IA para o protótipo. Não retrata o estúdio, seus profissionais nem clientes reais.
 - Fontes Anton e Manrope via Fontsource em WOFF2 local, sem requisições externas/CDN. Tema carvão/roxo/lima com variante clara persistente. Cores são tradução da referência, sem alegação de códigos oficiais.

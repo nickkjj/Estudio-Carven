@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useEffect, useRef, useState } from "react";
 import type { State } from "./domain";
 import { money, prettyDate, time, today } from "./domain";
@@ -72,13 +73,13 @@ export function Agenda({
                 aria-label="Mês anterior"
                 onClick={() => setMonth(moveMonth(month, -1))}
               >
-                ←
+                <Icon name="left" />
               </button>
               <button
                 aria-label="Próximo mês"
                 onClick={() => setMonth(moveMonth(month, 1))}
               >
-                →
+                <Icon name="arrow" />
               </button>
             </div>
           </div>
@@ -245,7 +246,7 @@ export function Agenda({
                                 onClick={() => setSelected(b.id)}
                                 aria-label={`Ver reserva de ${b.customer}, ${time(b.start)}, ${p.name}`}
                               >
-                                {b.customer} ↗
+                                {b.customer} <Icon name="arrow" />
                               </button>
                             ))}
                         </div>
@@ -337,7 +338,10 @@ export function Agenda({
                   </span>
                   <span>
                     <strong>{money(b.cents)}</strong>
-                    <small>{b.cancelled ? "Cancelado" : "Agendado"} ↗</small>
+                    <small>
+                      {b.cancelled ? "Cancelado" : "Agendado"}{" "}
+                      <Icon name="arrow" />
+                    </small>
                   </span>
                 </button>
               ))}

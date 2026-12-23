@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useState } from "react";
 import type { State } from "./domain";
 import { bookingInstant, chronological } from "./calendarProjection";
@@ -71,7 +72,7 @@ export function CustomerBookings({
           <h2>{views.find(([id]) => id === view)?.[2]}</h2>
           {view === "upcoming" && (
             <a className="button" href="#agendar">
-              Agendar horário ↗
+              Agendar horário <Icon name="arrow" />
             </a>
           )}
         </div>

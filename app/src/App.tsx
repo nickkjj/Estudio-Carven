@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useEffect, useRef, useState } from "react";
 import type { State, Service, CustomerErrors } from "./domain";
 import {
@@ -14,7 +15,7 @@ import {
   validateCustomer,
 } from "./domain";
 import { load, save, update, reserve } from "./repository";
-import { Hero, Catalog, Icon, Options, instagram, map } from "./Studio";
+import { Hero, Catalog, Options, instagram, map } from "./Studio";
 import { Management } from "./Management";
 import { CustomerBookings } from "./CustomerBookings";
 
@@ -138,7 +139,7 @@ export function App() {
           aria-controls="main-nav"
           onClick={() => setMenu(!menu)}
         >
-          Menu {menu ? "−" : "+"}
+          Menu <Icon name={menu ? "close" : "menu"} />
         </button>
         <nav
           onClick={(e) => {
@@ -179,7 +180,7 @@ export function App() {
         <div className="global-error" role="alert">
           {error}
           <button aria-label="Fechar aviso" onClick={() => setError("")}>
-            ×
+            <Icon name="close" />
           </button>
         </div>
       )}
@@ -231,7 +232,7 @@ export function App() {
                 <h1>Meus agendamentos.</h1>
               </div>
               <a className="button" href="#agendar">
-                Novo agendamento ↗
+                Novo agendamento <Icon name="arrow" />
               </a>
             </div>
             <CustomerBookings state={state} change={change} />
@@ -266,7 +267,7 @@ export function App() {
           <span>São Carlos · SP</span>
         </p>
         <a href={instagram} target="_blank" rel="noreferrer">
-          Instagram ↗
+          Instagram <Icon name="external" />
         </a>
         <a href="#gestao">Gestão</a>
       </footer>
@@ -294,7 +295,7 @@ function Team({ state }: { state: State }) {
             <h3>{p.name}</h3>
             <p>{p.owner ? "Proprietário" : "Profissional do estúdio"}</p>
             <a className="text-link" href="#agendar">
-              Ver horários ↗
+              Ver horários <Icon name="arrow" />
             </a>
           </article>
         ))}
@@ -309,7 +310,7 @@ function Visit() {
         <p className="eyebrow">VILA MONTEIRO · SÃO CARLOS</p>
         <h2>Visite o estúdio</h2>
         <a className="button" href={map} target="_blank" rel="noreferrer">
-          Ver no Google Maps ↗
+          Ver no Google Maps <Icon name="external" />
         </a>
       </div>
       <div className="visit-details">
@@ -327,7 +328,7 @@ function Visit() {
         <hr />
         <p>Dinheiro · Cartão de crédito e débito</p>
         <a href={instagram} target="_blank" rel="noreferrer">
-          Fale com o estúdio pelo Instagram ↗
+          Fale com o estúdio pelo Instagram <Icon name="external" />
         </a>
       </div>
     </section>
@@ -417,7 +418,7 @@ function BookingFlow({
                 disabled={!selected.length}
                 onClick={next}
               >
-                Escolher profissional e horário ↗
+                Escolher profissional e horário <Icon name="arrow" />
               </button>
             </>
           )}
@@ -486,14 +487,14 @@ function BookingFlow({
               )}
               <div className="actions">
                 <button className="secondary" onClick={() => setStep(1)}>
-                  ← Voltar aos serviços
+                  <Icon name="left" /> Voltar aos serviços
                 </button>
                 <button
                   className="button"
                   disabled={start === null || !availableSlots.includes(start)}
                   onClick={next}
                 >
-                  Revisar atendimento ↗
+                  Revisar atendimento <Icon name="arrow" />
                 </button>
               </div>
             </>
@@ -517,7 +518,7 @@ function BookingFlow({
                 </ul>
                 {quote.included.length > 0 && (
                   <p>
-                    ✓ Incluído sem acréscimo:{" "}
+                    <Icon name="check" /> Incluído sem acréscimo:{" "}
                     {state.services
                       .filter((s) => quote.included.includes(s.id))
                       .map((s) => s.name)
@@ -662,10 +663,10 @@ function BookingFlow({
                     className="secondary"
                     onClick={() => setStep(2)}
                   >
-                    ← Alterar horário
+                    <Icon name="left" /> Alterar horário
                   </button>
                   <button className="button" type="submit">
-                    Agendar atendimento ↗
+                    Agendar atendimento <Icon name="arrow" />
                   </button>
                 </div>
               </form>
@@ -689,7 +690,7 @@ function BookingFlow({
             )}
             {quote.included.length > 0 && (
               <small>
-                ✓ Incluído:{" "}
+                <Icon name="check" /> Incluído:{" "}
                 {state.services
                   .filter((s) => quote.included.includes(s.id))
                   .map((s) => s.name)

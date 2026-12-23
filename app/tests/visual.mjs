@@ -41,7 +41,9 @@ try {
     await page.locator(".steps").waitFor();
     await page.locator(".professionals").waitFor();
     await shot("step-" + width);
-    await page.getByRole("button", {name:"Fechar agendamento",exact:true}).click();
+    await page
+      .getByRole("button", { name: "Fechar agendamento", exact: true })
+      .click();
     if (width <= 800) await page.locator(".menu-toggle").click();
     await page.getByRole("button", { name: /Ativar tema/ }).click();
     await page.keyboard.press("Escape");

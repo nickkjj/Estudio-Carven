@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useState } from "react";
 import type { Service } from "./domain";
 import { money, normalize } from "./domain";
@@ -7,35 +8,6 @@ export const map =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("Rua Dona Alexandrina 157 Vila Monteiro São Carlos SP");
 
-const paths = {
-  pin: "M19.5 10c0 5.2-7.5 12-7.5 12S4.5 15.2 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
-  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 6v6l4 2",
-  instagram:
-    "M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM17.5 6.5v.5",
-  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5",
-  moon: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
-  arrow: "M5 19 19 5M6 5h13v13",
-  down: "M12 3v18m-7-7 7 7 7-7",
-  calendar:
-    "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5",
-};
-export function Icon({ name }: { name: keyof typeof paths }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
-}
 export function Hero() {
   return (
     <>
@@ -50,7 +22,7 @@ export function Hero() {
         </picture>
         <div className="cover-copy">
           <div className="kicker">
-            <span aria-hidden="true">✦</span> BARBEARIA EM SÃO CARLOS, SP
+            <Icon name="star" /> BARBEARIA EM SÃO CARLOS, SP
           </div>
           <h1>
             Seu estilo.
@@ -133,7 +105,9 @@ export function Options({
                 className={`service-option ${chosen || included ? "selected" : ""}`}
                 onClick={() => toggle(s)}
               >
-                <span className="check">{chosen || included ? "✓" : "+"}</span>
+                <span className="check">
+                  <Icon name={chosen || included ? "check" : "plus"} />
+                </span>
                 <span>
                   <strong>{s.name}</strong>
                   <small>
@@ -185,7 +159,9 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
               </p>
             )}
             {quote.included.includes("edge") && (
-              <small>✓ Acabamento incluído no corte</small>
+              <small>
+                <Icon name="check" /> Acabamento incluído no corte
+              </small>
             )}
           </div>
           <div className="quick-quote">

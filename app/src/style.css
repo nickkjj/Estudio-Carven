@@ -2191,3 +2191,52 @@ footer small {
     border: 0;
   }
 }
+
+.app-icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+.check .app-icon {
+  width: 13px;
+  height: 13px;
+}
+.menu-toggle {
+  align-items: center;
+  gap: 10px;
+}
+.menu-toggle .app-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+}
+.kicker > .app-icon {
+  color: var(--lime);
+  width: 18px;
+  height: 18px;
+}
+.modal-bar button,
+.calendar-heading button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-bar button .app-icon {
+  width: 18px;
+  height: 18px;
+}
+.calendar-heading button .app-icon {
+  width: 14px;
+  height: 14px;
+}
+.agenda-row small .app-icon,
+.interval-booking .app-icon {
+  width: 11px;
+  height: 11px;
+  margin-left: 4px;
+}
+.global-error > button .app-icon {
+  width: 14px;
+  height: 14px;
+}

@@ -13,10 +13,10 @@ async function select(page) {
     await page.locator("dialog").innerText(),
     /\d+\s*min|duração/i,
   );
-  await page.getByRole("button", { name: /^\+.*Cabelo Corte/ }).click();
-  await page.getByRole("button", { name: /^\+.*Barba Express/ }).click();
-  await page.getByRole("button", { name: /^\+.*Sobrancelhas/ }).click();
-  await click(page, "Escolher profissional e horário ↗");
+  await page.getByRole("button", { name: /^Cabelo Corte/ }).click();
+  await page.getByRole("button", { name: /^Barba Express/ }).click();
+  await page.getByRole("button", { name: /^Sobrancelhas/ }).click();
+  await click(page, "Escolher profissional e horário");
   await page.getByRole("button", { name: /^Leo du Corte/ }).click();
   let date = "2099-12-22";
   await page.getByLabel("Data do atendimento").fill(date);
@@ -26,16 +26,16 @@ async function select(page) {
   );
   await page.locator(".slots button").first().click();
   await page.locator(".steps button").first().click();
-  await page.getByRole("button", { name: /^✓.*Sobrancelhas/ }).click();
-  await page.getByRole("button", { name: /^\+.*Sobrancelhas/ }).click();
-  await click(page, "Escolher profissional e horário ↗");
+  await page.getByRole("button", { name: /^Sobrancelhas/ }).click();
+  await page.getByRole("button", { name: /^Sobrancelhas/ }).click();
+  await click(page, "Escolher profissional e horário");
   assert.equal(
     await page.locator(".slots button[aria-pressed=true]").count(),
     0,
     "Changing services clears time",
   );
   await page.locator(".slots button").first().click();
-  await click(page, "Revisar atendimento ↗");
+  await click(page, "Revisar atendimento");
   await page.getByLabel("Seu nome", { exact: true }).fill("Cliente Teste");
   await page.getByLabel("E-mail", { exact: true }).fill("demo@example.com");
   await page.getByLabel("WhatsApp (com DDD)").fill("11999999999");
@@ -75,12 +75,12 @@ for (const [name, engine] of [
     path: `test-results/${name}-mobile-home.png`,
     fullPage: true,
   });
-  await click(page, "Menu +");
+  await click(page, "Menu");
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
   await page.keyboard.press("Escape");
   assert.equal(
     await page
-      .getByRole("button", { name: "Menu +" })
+      .getByRole("button", { name: "Menu" })
       .getAttribute("aria-expanded"),
     "false",
   );
@@ -103,7 +103,7 @@ for (const [name, engine] of [
   });
   await page.locator("#booking-customer").fill("   ");
   await page.locator("#booking-phone").fill("x");
-  await click(page, "Agendar atendimento ↗");
+  await click(page, "Agendar atendimento");
   assert.equal(await page.locator("[aria-invalid=true]").count(), 2);
   assert.equal(
     await page.evaluate(() => localStorage.getItem("carven-demo-v1")),
@@ -116,7 +116,7 @@ for (const [name, engine] of [
     .getByRole("textbox", { name: "WhatsApp (com DDD)", exact: true })
     .fill("+55 (16) 99999-1234");
   assert.match(await page.locator(".review-total").innerText(), /75,00/);
-  await click(page, "Agendar atendimento ↗");
+  await click(page, "Agendar atendimento");
   await page.waitForURL("**/#reservas");
   await page.reload();
   await page.locator(".reservation").waitFor();
@@ -157,7 +157,7 @@ for (const [name, engine] of [
     });
     localStorage.setItem("carven-demo-v1", JSON.stringify(s));
   });
-  await click(page, "Agendar atendimento ↗");
+  await click(page, "Agendar atendimento");
   assert.ok(
     (await page.getByRole("alert").innerText()).includes(
       "não está mais disponível",

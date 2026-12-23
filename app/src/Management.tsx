@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useState } from "react";
 import type { State } from "./domain";
 import { minutes, time, today } from "./domain";
@@ -23,7 +24,7 @@ export function Management({
       <div className="section-head">
         <h1>Painel do estúdio</h1>
         <a href="#agendar" className="button">
-          Novo agendamento ↗
+          Novo agendamento <Icon name="arrow" />
         </a>
       </div>
       <div className="tabs">

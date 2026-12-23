@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useState } from "react";
 import type { Booking, State } from "./domain";
 import { money, prettyDate, time } from "./domain";
@@ -20,7 +21,7 @@ export function BookingList({
           <h2>Sua agenda está livre.</h2>
           <p>Escolha os serviços e reserve seu horário.</p>
           <a className="button" href="#agendar">
-            Agendar horário ↗
+            Agendar horário <Icon name="arrow" />
           </a>
         </div>
       )}

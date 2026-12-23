@@ -1,3 +1,4 @@
+import { Icon } from "./Icons";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
@@ -41,7 +42,7 @@ export function BookingModal({
           aria-label="Fechar agendamento"
           onClick={onClose}
         >
-          ×
+          <Icon name="close" />
         </button>
       </div>
       <div className="modal-scroll">
