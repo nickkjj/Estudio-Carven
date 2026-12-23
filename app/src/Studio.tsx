@@ -162,7 +162,8 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
           <div className="eyebrow">ESTÚDIO CARVEN</div>
           <h2>Nossos serviços</h2>
           <p className="muted">
-            Combine os serviços e confira o valor do atendimento.
+            Combine os serviços e confira o valor do atendimento. Todos os
+            cortes de cabelo incluem acabamento.
           </p>
           <Options {...props} />
         </div>

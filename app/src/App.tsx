@@ -407,7 +407,7 @@ function BookingFlow({
             <>
               <h2>Escolha os serviços</h2>
               <p className="muted">
-                Combine os serviços. O acabamento já está incluído em Cabelo.
+                Todo corte de cabelo já inclui o acabamento.
               </p>
               <Options
                 services={state.services}
@@ -754,7 +754,7 @@ export function BookingList({
             <strong>{b.services.map((s) => s.name).join(" + ")}</strong>
           </p>
           {b.services.some((s) => s.includes.includes("edge")) && (
-            <small>Acabamento (Pezinho) incluído em Cabelo.</small>
+            <small>Acabamento (Pezinho) incluído no corte.</small>
           )}
           <details>
             <summary>Ver detalhes do agendamento</summary>

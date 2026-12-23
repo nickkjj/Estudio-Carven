@@ -108,7 +108,13 @@ export const overlaps = (
   a: { start: number; end: number },
   b: { start: number; end: number },
 ) => a.start < b.end && b.start < a.end;
+export function withHaircutFinishing(service: Service): Service {
+  if (service.group !== "cut" || service.includes.includes("edge"))
+    return service;
+  return { ...service, includes: [...service.includes, "edge"] };
+}
 export function normalize(ids: string[], catalog: Service[]) {
+  catalog = catalog.map(withHaircutFinishing);
   let selected: Service[] = [];
   const notices: string[] = [];
   for (const id of ids) {
@@ -136,7 +142,7 @@ export function normalize(ids: string[], catalog: Service[]) {
   selected.forEach((s) => visit(s));
   for (const s of selected)
     if (included.has(s.id))
-      notices.push(`${s.name} já está incluído: removido do valor e do tempo.`);
+      notices.push(`${s.name} já está incluído, sem acréscimo.`);
   selected = selected.filter((x) => !included.has(x.id));
   return {
     services: selected,
@@ -221,7 +227,7 @@ export function seed(): State {
       minutes: 70,
       region: "hair",
       group: "cut",
-      includes: [],
+      includes: ["edge"],
     },
     {
       id: "long",
@@ -231,7 +237,7 @@ export function seed(): State {
       minutes: 70,
       region: "hair",
       group: "cut",
-      includes: [],
+      includes: ["edge"],
     },
     {
       id: "edge",

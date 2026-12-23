@@ -109,6 +109,51 @@ Object.defineProperty(globalThis, "localStorage", {
     setItem: (key: string, value: string) => data.set(key, value),
   },
 });
+test("every haircut includes finishing in both selection orders, including old catalogs", () => {
+  for (const id of ["hair", "afro", "long"]) {
+    const state = seed();
+    const haircut = state.services.find((s) => s.id === id)!;
+    assert.deepEqual(haircut.includes, ["edge"]);
+    haircut.includes = []; // Catalog saved by an older version.
+    for (const ids of [
+      [id, "edge"],
+      ["edge", id],
+    ]) {
+      const quote = normalize(ids, state.services);
+      assert.deepEqual(
+        quote.services.map((s) => s.id),
+        [id],
+      );
+      assert.equal(quote.cents, haircut.cents);
+      assert.equal(quote.duration, haircut.minutes);
+      assert.deepEqual(quote.services[0].includes, ["edge"]);
+    }
+    data.clear();
+    save(state);
+    assert.deepEqual(load().services.find((s) => s.id === id)!.includes, [
+      "edge",
+    ]);
+    const reserved = reserve({
+      ids: ["edge", id],
+      professional: "leo",
+      date: "2099-12-22",
+      start: 600,
+      customer: "Teste",
+      email: "demo@example.com",
+      phone: "11999999999",
+    });
+    const booking = reserved.bookings.at(-1)!;
+    assert.equal(booking.end, 600 + haircut.minutes);
+    assert.equal(booking.cents, haircut.cents);
+    assert.equal(booking.services.length, 1);
+    assert.deepEqual(booking.services[0].includes, ["edge"]);
+    assert.equal(
+      state.services.find((s) => s.id === id)!.includes.length,
+      0,
+      "Original saved catalog is not mutated",
+    );
+  }
+});
 test("repository persists snapshots, rechecks latest conflicts, cancellation releases, two simulated channels", () => {
   data.clear();
   save(seed());

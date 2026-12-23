@@ -5,6 +5,7 @@ import {
   prettyDate,
   time,
   validateCustomer,
+  withHaircutFinishing,
 } from "./domain.ts";
 import type { State, Booking } from "./domain";
 export const STORAGE_KEY = "carven-demo-v1";
@@ -21,7 +22,7 @@ export function load(): State {
       !Array.isArray(s.blocks)
     )
       throw Error();
-    return s;
+    return { ...s, services: s.services.map(withHaircutFinishing) };
   } catch {
     throw new Error(
       "Não foi possível carregar os agendamentos. Preserve os dados e verifique o armazenamento do navegador.",

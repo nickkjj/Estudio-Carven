@@ -392,7 +392,7 @@ export function Management({
                     duration = Number(data.get("duration"));
                   const includes = [
                     ...new Set([
-                      ...(s.id === "hair" ? ["edge"] : []),
+                      ...(s.group === "cut" ? ["edge"] : []),
                       ...data.getAll("include").map(String),
                     ]),
                   ];
@@ -468,7 +468,7 @@ export function Management({
                           name="include"
                           value={x.id}
                           defaultChecked={s.includes.includes(x.id)}
-                          disabled={s.id === "hair" && x.id === "edge"}
+                          disabled={s.group === "cut" && x.id === "edge"}
                         />
                         {x.name}
                       </label>
