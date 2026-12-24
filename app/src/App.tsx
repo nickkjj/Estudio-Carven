@@ -364,6 +364,15 @@ function Visit() {
       <div ref={revealOnView}>
         <p className="eyebrow">VILA MONTEIRO · SÃO CARLOS</p>
         <h2>Visite o estúdio</h2>
+        <p>Rua Dona Alexandrina, 157</p>
+        <iframe
+          className="studio-front"
+          title="Fachada do Estúdio Carven em 360° no Google Street View"
+          src="https://www.google.com/maps/embed?pb=!4v1798108565092!6m8!1m7!1sN6B4k6JuDcTVmYxeJg4v1g!2m2!1d-22.02519909327776!2d-47.88940716447395!3f257!4f0!5f2.45"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
         <a className="button" href={map} target="_blank" rel="noreferrer">
           Ver no Google Maps <Icon name="external" />
         </a>
