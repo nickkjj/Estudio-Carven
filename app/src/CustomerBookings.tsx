@@ -1,3 +1,4 @@
+import { revealOnView } from "./revealOnView";
 import { Icon } from "./Icons";
 import { useState } from "react";
 import type { State } from "./domain";
@@ -38,6 +39,7 @@ export function CustomerBookings({
     <>
       <div
         className="tabs customer-tabs"
+        ref={revealOnView}
         aria-label="Filtrar meus agendamentos"
       >
         {views.map(([id, label]) => (
@@ -68,7 +70,7 @@ export function CustomerBookings({
           }}
         />
       ) : (
-        <div className="empty">
+        <div className="empty" ref={revealOnView}>
           <h2>{views.find(([id]) => id === view)?.[2]}</h2>
           {view === "upcoming" && (
             <a className="button" href="#agendar">

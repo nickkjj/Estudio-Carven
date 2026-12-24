@@ -1,6 +1,8 @@
+import { revealOnView } from "./revealOnView";
 import { Portrait } from "./Portrait";
 import { Icon } from "./Icons";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { useMediaQuery } from "./useMediaQuery";
 import type { State, Service, CustomerErrors } from "./domain";
 import {
   money,
@@ -32,11 +34,8 @@ export function App() {
     }
   });
   const [page, setPage] = useState(location.hash.slice(1) || "inicio");
-  const returnPage = useRef(page === "agendar" ? "inicio" : page);
-  useEffect(() => {
-    if (page !== "agendar") returnPage.current = page;
-  }, [page]);
   const [menu, setMenu] = useState(false);
+  const compactNav = useMediaQuery("(max-width: 940px)");
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem("carven-theme") || "dark";
@@ -69,7 +68,12 @@ export function App() {
     } catch (e) {
       setError((e as Error).message);
     }
+    if (history.state?.carvenBack === undefined)
+      history.replaceState({ ...history.state, carvenBack: false }, "");
     const listener = () => {
+      // A fresh hash entry came from a route inside this site.
+      if (history.state?.carvenBack === undefined)
+        history.replaceState({ ...history.state, carvenBack: true }, "");
       setPage(location.hash.slice(1) || "inicio");
       setMenu(false);
       window.scrollTo(0, 0);
@@ -88,6 +92,17 @@ export function App() {
       window.removeEventListener("storage", storage);
     };
   }, []);
+  const replacePage = (destination: string) => {
+    history.replaceState(history.state, "", "#" + destination);
+    setPage(destination);
+    setMenu(false);
+    window.scrollTo(0, 0);
+  };
+  const goBack = () => {
+    setMenu(false);
+    if (history.state?.carvenBack) history.back();
+    else replacePage("inicio");
+  };
   const change = (fn: () => State) => {
     try {
       setState(fn());
@@ -128,7 +143,12 @@ export function App() {
         Pular para conteúdo
       </a>
       <header>
-        <a className="brand" href="#inicio" aria-label="Estúdio Carven início">
+        <a
+          className="brand"
+          ref={revealOnView}
+          href="#inicio"
+          aria-label="Estúdio Carven início"
+        >
           <img src="/logo.jpg" alt="Símbolo original do Estúdio Carven" />
           <span>
             ESTÚDIO<strong>CARVEN</strong>
@@ -148,6 +168,8 @@ export function App() {
           }}
           id="main-nav"
           className={menu ? "open" : ""}
+          inert={compactNav && !menu}
+          aria-hidden={compactNav && !menu}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               setMenu(false);
@@ -186,76 +208,85 @@ export function App() {
         </div>
       )}
       <main id="conteudo" tabIndex={-1}>
-        {(page === "inicio" || page === "agendar") && <Hero />}
-        {(page === "inicio" || page === "servicos") && (
-          <Catalog
-            services={state.services}
-            toggle={toggle}
-            quote={quote}
-            notice={notice}
-          />
-        )}
-        {page === "inicio" && (
-          <>
-            <Team state={state} />
-            <Visit />
-          </>
-        )}
-        {page === "equipe" && <Team state={state} />}
-        {page === "visite" && <Visit />}
-        {page === "agendar" && (
-          <BookingModal
-            error={error}
-            onClose={() => {
-              setError("");
-              location.hash = returnPage.current;
-            }}
-          >
-            <BookingFlow
-              state={state}
-              ids={ids}
-              quote={quote}
-              toggle={toggle}
-              notice={notice}
-              change={change}
-              onDone={() => {
-                setIds([]);
-                location.hash = "reservas";
-              }}
-            />
-          </BookingModal>
-        )}
-        {page === "reservas" && (
-          <section className="content">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">SUA AGENDA</p>
-                <h1>Meus agendamentos.</h1>
-              </div>
-              <a className="button" href="#agendar">
-                Novo agendamento <Icon name="arrow" />
-              </a>
+        <Fragment key={page}>
+          {page !== "inicio" && page !== "agendar" && (
+            <div className="page-back" ref={revealOnView}>
+              <button type="button" onClick={goBack}>
+                <Icon name="left" /> Voltar
+              </button>
             </div>
-            <CustomerBookings state={state} change={change} />
-          </section>
-        )}
-        {page === "gestao" && <Management state={state} change={change} />}
-        {![
-          "inicio",
-          "servicos",
-          "equipe",
-          "visite",
-          "agendar",
-          "reservas",
-          "gestao",
-        ].includes(page) && (
-          <section className="content">
-            <h1>Página não encontrada.</h1>
-            <a href="#inicio">Voltar ao início</a>
-          </section>
-        )}
+          )}
+          {(page === "inicio" || page === "agendar") && <Hero />}
+          {(page === "inicio" || page === "servicos") && (
+            <Catalog
+              services={state.services}
+              toggle={toggle}
+              quote={quote}
+              notice={notice}
+            />
+          )}
+          {page === "inicio" && (
+            <>
+              <Team state={state} />
+              <Visit />
+            </>
+          )}
+          {page === "equipe" && <Team state={state} />}
+          {page === "visite" && <Visit />}
+          {page === "agendar" && (
+            <BookingModal
+              error={error}
+              onClose={() => {
+                setError("");
+                goBack();
+              }}
+            >
+              <BookingFlow
+                state={state}
+                ids={ids}
+                quote={quote}
+                toggle={toggle}
+                notice={notice}
+                change={change}
+                onDone={() => {
+                  setIds([]);
+                  replacePage("reservas");
+                }}
+              />
+            </BookingModal>
+          )}
+          {page === "reservas" && (
+            <section className="content">
+              <div className="section-head" ref={revealOnView}>
+                <div>
+                  <p className="eyebrow">SUA AGENDA</p>
+                  <h1>Meus agendamentos.</h1>
+                </div>
+                <a className="button" href="#agendar">
+                  Novo agendamento <Icon name="arrow" />
+                </a>
+              </div>
+              <CustomerBookings state={state} change={change} />
+            </section>
+          )}
+          {page === "gestao" && <Management state={state} change={change} />}
+          {![
+            "inicio",
+            "servicos",
+            "equipe",
+            "visite",
+            "agendar",
+            "reservas",
+            "gestao",
+          ].includes(page) && (
+            <section className="content">
+              <h1 ref={revealOnView}>Página não encontrada.</h1>
+              <a href="#inicio">Voltar ao início</a>
+            </section>
+          )}
+        </Fragment>
       </main>
-      <footer>
+      <footer ref={revealOnView}>
         <a className="brand" href="#inicio">
           <img src="/logo.jpg" alt="" />
           <span>
@@ -278,12 +309,16 @@ export function App() {
 function Team({ state }: { state: State }) {
   return (
     <section className="content team">
-      <p className="eyebrow">PROFISSIONAIS</p>
-      <h2>Nossa equipe</h2>
-      <p className="muted">Escolha um profissional durante o agendamento.</p>
+      <p className="eyebrow" ref={revealOnView}>
+        PROFISSIONAIS
+      </p>
+      <h2 ref={revealOnView}>Nossa equipe</h2>
+      <p className="muted" ref={revealOnView}>
+        Escolha um profissional durante o agendamento.
+      </p>
       <div className="team-grid">
         {state.professionals.map((p) => (
-          <article key={p.id}>
+          <article key={p.id} ref={revealOnView}>
             <Portrait person={p} large />
             <h3>{p.name}</h3>
             <p>{p.owner ? "Proprietário" : "Profissional do estúdio"}</p>
@@ -299,14 +334,14 @@ function Team({ state }: { state: State }) {
 function Visit() {
   return (
     <section className="content visit">
-      <div>
+      <div ref={revealOnView}>
         <p className="eyebrow">VILA MONTEIRO · SÃO CARLOS</p>
         <h2>Visite o estúdio</h2>
         <a className="button" href={map} target="_blank" rel="noreferrer">
           Ver no Google Maps <Icon name="external" />
         </a>
       </div>
-      <div className="visit-details">
+      <div className="visit-details" ref={revealOnView}>
         <h3>Estúdio Carven</h3>
         <p>
           Rua Dona Alexandrina, 157
@@ -396,8 +431,8 @@ function BookingFlow({
         <div className="booking-main">
           {step === 1 && (
             <>
-              <h2>Escolha os serviços</h2>
-              <p className="muted">
+              <h2 ref={revealOnView}>Escolha os serviços</h2>
+              <p className="muted" ref={revealOnView}>
                 Todo corte de cabelo já inclui o acabamento.
               </p>
               <Options
@@ -417,14 +452,15 @@ function BookingFlow({
           )}
           {step === 2 && (
             <>
-              <h2>Quem cuida de você?</h2>
-              <p className="muted">
+              <h2 ref={revealOnView}>Quem cuida de você?</h2>
+              <p className="muted" ref={revealOnView}>
                 Um único profissional para todo o atendimento.
               </p>
               <div className="professionals">
                 {state.professionals.map((p) => (
                   <button
                     key={p.id}
+                    ref={revealOnView}
                     aria-pressed={professional === p.id}
                     disabled={!eligible.some((x) => x.id === p.id)}
                     className={professional === p.id ? "selected" : ""}
@@ -448,7 +484,7 @@ function BookingFlow({
                   a seleção ou ajuste as habilidades na Gestão.
                 </p>
               )}
-              <label className="field">
+              <label className="field" ref={revealOnView}>
                 Data do atendimento
                 <input
                   type="date"
@@ -457,13 +493,13 @@ function BookingFlow({
                   onChange={(e) => setDate(e.target.value)}
                 />
               </label>
-              <h3>Escolha seu horário</h3>
+              <h3 ref={revealOnView}>Escolha seu horário</h3>
               {!professional ? (
                 <p className="muted">
                   Selecione um profissional para ver os horários.
                 </p>
               ) : (
-                <div className="slots">
+                <div className="slots" ref={revealOnView}>
                   {availableSlots.map((m) => (
                     <button
                       key={m}
@@ -497,8 +533,8 @@ function BookingFlow({
           )}
           {step === 3 && (
             <>
-              <h2>Está tudo do seu jeito?</h2>
-              <div className="review">
+              <h2 ref={revealOnView}>Está tudo do seu jeito?</h2>
+              <div className="review" ref={revealOnView}>
                 <strong>
                   {state.professionals.find((p) => p.id === professional)?.name}
                 </strong>
@@ -528,6 +564,7 @@ function BookingFlow({
                 </div>
               </div>
               <form
+                ref={revealOnView}
                 noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -670,7 +707,7 @@ function BookingFlow({
           )}
         </div>
         <aside className="booking-aside">
-          <div className="summary">
+          <div className="summary" ref={revealOnView}>
             <h3>Seu atendimento</h3>
             {quote.services.length ? (
               <ul>

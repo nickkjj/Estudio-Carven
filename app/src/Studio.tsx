@@ -1,3 +1,4 @@
+import { revealOnView } from "./revealOnView";
 import { Icon } from "./Icons";
 import { useState } from "react";
 import type { Service } from "./domain";
@@ -12,7 +13,7 @@ export function Hero() {
   return (
     <>
       <section className="cover">
-        <picture>
+        <picture ref={revealOnView}>
           <source media="(max-width: 640px)" srcSet="/carven-1000.webp" />
           <img
             fetchPriority="high"
@@ -20,7 +21,7 @@ export function Hero() {
             alt="Foto ilustrativa de um corte degradê com máquina"
           />
         </picture>
-        <div className="cover-copy">
+        <div className="cover-copy" ref={revealOnView}>
           <div className="kicker">
             <Icon name="star" /> BARBEARIA EM SÃO CARLOS, SP
           </div>
@@ -40,7 +41,7 @@ export function Hero() {
           </div>
         </div>
       </section>
-      <div className="studio-line">
+      <div className="studio-line" ref={revealOnView}>
         <a href={map} target="_blank" rel="noreferrer">
           <Icon name="pin" />
           Rua Dona Alexandrina, 157 <span>· Vila Monteiro</span>
@@ -73,7 +74,12 @@ export function Options({
   const [filter, setFilter] = useState(0);
   return (
     <>
-      <div className="filters" role="group" aria-label="Filtrar serviços">
+      <div
+        className="filters"
+        ref={revealOnView}
+        role="group"
+        aria-label="Filtrar serviços"
+      >
         {groups.map((g, i) => (
           <button
             key={g}
@@ -101,6 +107,7 @@ export function Options({
             return (
               <button
                 key={s.id}
+                ref={revealOnView}
                 aria-pressed={chosen || included}
                 className={`service-option ${chosen || included ? "selected" : ""}`}
                 onClick={() => toggle(s)}
@@ -133,15 +140,17 @@ export function Catalog(props: Parameters<typeof Options>[0]) {
     <section className="content catalog">
       <div className="booking-grid">
         <div className="booking-main">
-          <div className="eyebrow">ESTÚDIO CARVEN</div>
-          <h2>Nossos serviços</h2>
-          <p className="muted">
+          <div className="eyebrow" ref={revealOnView}>
+            ESTÚDIO CARVEN
+          </div>
+          <h2 ref={revealOnView}>Nossos serviços</h2>
+          <p className="muted" ref={revealOnView}>
             Combine os serviços e confira o valor do atendimento. Todos os
             cortes de cabelo incluem acabamento.
           </p>
           <Options {...props} />
         </div>
-        <aside className="booking-aside">
+        <aside className="booking-aside" ref={revealOnView}>
           <div className="selection-summary">
             <h3>Seu atendimento</h3>
             {quote.services.length ? (

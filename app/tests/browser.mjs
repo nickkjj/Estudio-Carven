@@ -4,6 +4,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 await mkdir("test-results", { recursive: true });
 const base = process.env.CARVEN_URL || "http://127.0.0.1:5173/";
 const results = [];
+async function selectDropdown(page, label, option) {
+  await page.getByRole("combobox", { name: label, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
 async function click(page, name) {
   await page.getByRole("button", { name, exact: true }).click();
 }
@@ -221,19 +226,23 @@ for (const [width, height] of [
 }
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(base);
+await page
+  .getByRole("dialog", { name: "Agendar horário", exact: true })
+  .waitFor({ state: "hidden" });
+await page.getByRole("heading", { name: /seu estilo/i }).waitFor();
 await page.keyboard.press("Tab");
 await page.keyboard.press("Enter");
 assert.equal(await page.evaluate(() => document.activeElement?.id), "conteudo");
 assert.equal(await page.locator("h1").count(), 1);
 assert.equal(await page.locator("canvas").count(), 0);
 await page.goto(base + "#gestao");
-await page.getByLabel("Seção da gestão").selectOption("ausencias");
-await page.getByLabel("Profissional", { exact: true }).selectOption("leo");
+await selectDropdown(page, "Seção da gestão", "Ausências");
+await selectDropdown(page, "Profissional", "Leo du Corte");
 await page.getByLabel("Data", { exact: true }).fill("2099-12-23");
 await click(page, "Salvar ausência");
 assert.ok((await page.getByRole("status").innerText()).includes("salva"));
 await page.reload();
-await page.getByLabel("Seção da gestão").selectOption("ausencias");
+await selectDropdown(page, "Seção da gestão", "Ausências");
 assert.ok(
   (await page.locator(".block-list").innerText()).includes("2099-12-23"),
 );

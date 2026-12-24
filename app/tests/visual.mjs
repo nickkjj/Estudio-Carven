@@ -10,7 +10,7 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const shot = async (name) => {
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(160);
+    await page.waitForTimeout(550);
     await page.screenshot({ path: "test-results/" + name + ".png" });
   };
   for (const [width, height] of [

@@ -1,3 +1,6 @@
+import { Dropdown } from "./Dropdown";
+import { useMediaQuery } from "./useMediaQuery";
+import { revealOnView } from "./revealOnView";
 import { Portrait } from "./Portrait";
 import { Icon } from "./Icons";
 import { useEffect, useRef, useState } from "react";
@@ -27,6 +30,7 @@ export function Agenda({
   const previousTrigger = useRef<HTMLButtonElement | null>(null);
   const calendarToggle = useRef<HTMLButtonElement>(null);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const compactCalendar = useMediaQuery("(max-width: 800px)");
   const openBooking = (id: string, trigger: HTMLButtonElement) => {
     previousTrigger.current = trigger;
     setSelected(id);
@@ -38,7 +42,7 @@ export function Agenda({
     setDate(key);
     setMonth(key.slice(0, 7));
     setMode("day");
-    if (calendarOpen) {
+    if (calendarOpen && compactCalendar) {
       setCalendarOpen(false);
       calendarToggle.current?.focus();
     }
@@ -86,69 +90,86 @@ export function Agenda({
         </button>
         <div
           id="agenda-calendar"
-          className={`calendar-card ${calendarOpen ? "is-open" : ""}`}
+          className={`calendar-disclosure ${calendarOpen ? "is-open" : ""}`}
+          inert={compactCalendar && !calendarOpen}
+          aria-hidden={compactCalendar && !calendarOpen}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && compactCalendar && calendarOpen) {
+              event.stopPropagation();
+              setCalendarOpen(false);
+              calendarToggle.current?.focus();
+            }
+          }}
         >
-          <div className="calendar-heading">
-            <h2 aria-live="polite">{monthLabel}</h2>
-            <div>
-              <button
-                aria-label="Mês anterior"
-                onClick={() => setMonth(moveMonth(month, -1))}
-              >
-                <Icon name="left" />
-              </button>
-              <button
-                aria-label="Próximo mês"
-                onClick={() => setMonth(moveMonth(month, 1))}
-              >
-                <Icon name="arrow" />
-              </button>
+          <div className="calendar-clip">
+            <div
+              className="calendar-card"
+              ref={compactCalendar ? undefined : revealOnView}
+            >
+              <div className="calendar-heading">
+                <h2 aria-live="polite">{monthLabel}</h2>
+                <div>
+                  <button
+                    aria-label="Mês anterior"
+                    onClick={() => setMonth(moveMonth(month, -1))}
+                  >
+                    <Icon name="left" />
+                  </button>
+                  <button
+                    aria-label="Próximo mês"
+                    onClick={() => setMonth(moveMonth(month, 1))}
+                  >
+                    <Icon name="arrow" />
+                  </button>
+                </div>
+              </div>
+              <div className="calendar-weekdays" aria-hidden="true">
+                {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
+                  <span key={i}>{d}</span>
+                ))}
+              </div>
+              <div className="calendar-days" aria-label="Dias do mês">
+                {monthDays(month).map((key, i) => {
+                  if (!key) return <span key={`empty-${i}`} />;
+                  const count = active.filter((b) => b.date === key).length;
+                  return (
+                    <button
+                      key={key}
+                      aria-label={`${prettyDate(key)}${count ? `, ${count} agendamento${count > 1 ? "s" : ""} ativo${count > 1 ? "s" : ""}` : ""}`}
+                      aria-pressed={date === key}
+                      aria-current={key === today() ? "date" : undefined}
+                      className={date === key ? "selected" : ""}
+                      onClick={() => chooseDate(key)}
+                    >
+                      {Number(key.slice(-2))}
+                      <span
+                        className={count ? "calendar-dot" : ""}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="calendar-note">
+                <span className="calendar-dot" /> Dias com reservas
+              </p>
+              <label className="field">
+                Data selecionada
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => chooseDate(e.target.value)}
+                />
+              </label>
             </div>
           </div>
-          <div className="calendar-weekdays" aria-hidden="true">
-            {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
-              <span key={i}>{d}</span>
-            ))}
-          </div>
-          <div className="calendar-days" aria-label="Dias do mês">
-            {monthDays(month).map((key, i) => {
-              if (!key) return <span key={`empty-${i}`} />;
-              const count = active.filter((b) => b.date === key).length;
-              return (
-                <button
-                  key={key}
-                  aria-label={`${prettyDate(key)}${count ? `, ${count} agendamento${count > 1 ? "s" : ""} ativo${count > 1 ? "s" : ""}` : ""}`}
-                  aria-pressed={date === key}
-                  aria-current={key === today() ? "date" : undefined}
-                  className={date === key ? "selected" : ""}
-                  onClick={() => chooseDate(key)}
-                >
-                  {Number(key.slice(-2))}
-                  <span
-                    className={count ? "calendar-dot" : ""}
-                    aria-hidden="true"
-                  />
-                </button>
-              );
-            })}
-          </div>
-          <p className="calendar-note">
-            <span className="calendar-dot" /> Dias com reservas
-          </p>
-          <label className="field">
-            Data selecionada
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => chooseDate(e.target.value)}
-            />
-          </label>
         </div>
       </aside>
       <div className="agenda-main">
         <div className="agenda-toolbar">
           <div
             className="agenda-view"
+            ref={revealOnView}
             role="group"
             aria-label="Visualização da agenda"
           >
@@ -167,18 +188,19 @@ export function Agenda({
           </div>
           <div className="field">
             <label htmlFor="agenda-professional">Profissional</label>
-            <select
+            <Dropdown
               id="agenda-professional"
+              label="Profissional"
               value={pid}
-              onChange={(e) => setPid(e.target.value)}
-            >
-              <option value="">Toda a equipe</option>
-              {state.professionals.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+              onChange={setPid}
+              options={[
+                { value: "", label: "Toda a equipe" },
+                ...state.professionals.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                })),
+              ]}
+            />
           </div>
         </div>
         <p role="status" className="agenda-feedback">
@@ -189,7 +211,7 @@ export function Agenda({
             className="timeline-panel"
             aria-label="Disponibilidade por horário"
           >
-            <div className="agenda-day-heading">
+            <div className="agenda-day-heading" ref={revealOnView}>
               <div className="timeline-identity">
                 {pid && professionals[0] && (
                   <Portrait person={professionals[0]} />
@@ -271,7 +293,7 @@ export function Agenda({
         )}
         <div className="agenda-records">
           <div className="section-head">
-            <div>
+            <div ref={revealOnView}>
               <h2>
                 {mode === "all" ? "Todas as reservas" : "Reservas do dia"}{" "}
                 <span>({records.length})</span>
@@ -279,19 +301,21 @@ export function Agenda({
             </div>
             <div className="field">
               <label htmlFor="agenda-status">Status da reserva</label>
-              <select
+              <Dropdown
                 id="agenda-status"
+                label="Status da reserva"
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-              >
-                <option value="all">Qualquer status</option>
-                <option value="active">Reservadas</option>
-                <option value="cancelled">Canceladas</option>
-              </select>
+                onChange={setStatus}
+                options={[
+                  { value: "all", label: "Qualquer status" },
+                  { value: "active", label: "Reservadas" },
+                  { value: "cancelled", label: "Canceladas" },
+                ]}
+              />
             </div>
           </div>
           {!records.length ? (
-            <p className="agenda-empty">
+            <p className="agenda-empty" ref={revealOnView}>
               {mode === "day"
                 ? "Nenhuma reserva neste dia para a seleção atual."
                 : "Nenhuma reserva para a seleção atual."}
@@ -302,6 +326,7 @@ export function Agenda({
                 <button
                   key={b.id}
                   className="agenda-row"
+                  ref={revealOnView}
                   aria-label={`Ver reserva de ${b.customer}, ${prettyDate(b.date)}, ${time(b.start)}`}
                   onClick={(event) => openBooking(b.id, event.currentTarget)}
                 >

@@ -1,4 +1,5 @@
 import type { Professional, State } from "./domain";
+import { revealOnView } from "./revealOnView";
 import { time } from "./domain";
 import { dayIntervals, type AgendaInterval } from "./calendarProjection";
 import { Icon } from "./Icons";
@@ -75,7 +76,7 @@ export function DayTimeline({
   return (
     <ol className="day-timeline" aria-label="Linha do tempo do dia">
       {timeline(state, team, date, now).map(({ start, end, groups }) => (
-        <li className="time-band" key={start}>
+        <li className="time-band" key={start} ref={revealOnView}>
           <div
             className="time-band-range"
             aria-label={`Das ${time(start)} às ${time(end)}`}

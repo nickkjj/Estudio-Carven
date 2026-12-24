@@ -41,6 +41,11 @@ add("future", "2028-03-01", 1120, 1140);
 add("cancelled", "2028-02-29", 720, 750, true);
 add("seed", "2028-02-29", 900, 940, false, true);
 const results = [];
+async function selectDropdown(page, label, option) {
+  await page.getByRole("combobox", { name: label, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
 for (const [name, engine] of [
   ["chromium", chromium],
   ["firefox", firefox],
@@ -130,7 +135,7 @@ for (const [name, engine] of [
     });
     await page.setViewportSize({ width: 1440, height: 1000 });
   }
-  await page.getByLabel("Profissional", { exact: true }).selectOption("borges");
+  await selectDropdown(page, "Profissional", "Borges");
   assert.doesNotMatch(
     await grid.innerText(),
     /Jota Cuts|Leo du Corte|Songs Barber/,
@@ -153,9 +158,9 @@ for (const [name, engine] of [
     await page.locator(".agenda-row").first().innerText(),
     /Cliente past/,
   );
-  await page.getByLabel("Status da reserva").selectOption("cancelled");
+  await selectDropdown(page, "Status da reserva", "Canceladas");
   assert.equal(await page.locator(".agenda-row").count(), 1);
-  await page.getByLabel("Status da reserva").selectOption("active");
+  await selectDropdown(page, "Status da reserva", "Reservadas");
   assert.equal(await page.locator(".agenda-row").count(), 4);
   await page
     .getByRole("button", { name: "Linha do tempo", exact: true })
@@ -191,7 +196,7 @@ for (const [name, engine] of [
   assert.equal(await page.locator(".interval-occupied").count(), 2);
   await page.reload();
   await page.locator(".calendar-card").waitFor();
-  await page.getByLabel("Profissional", { exact: true }).selectOption("borges");
+  await selectDropdown(page, "Profissional", "Borges");
   assert.equal(await page.locator(".interval-occupied").count(), 2);
   await page.goto(base + "#reservas");
   await page.getByRole("button", { name: /^Próximos/ }).waitFor();

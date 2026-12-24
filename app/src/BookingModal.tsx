@@ -35,10 +35,14 @@ export function BookingModal({
       }}
     >
       <div className="modal-bar">
+        <button type="button" className="modal-back" onClick={onClose}>
+          <Icon name="left" /> Voltar
+        </button>
         <span>ESTÚDIO CARVEN</span>
         <button
           type="button"
           autoFocus
+          className="modal-close"
           aria-label="Fechar agendamento"
           onClick={onClose}
         >

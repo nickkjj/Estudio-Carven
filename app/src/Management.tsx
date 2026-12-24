@@ -1,3 +1,5 @@
+import { Dropdown } from "./Dropdown";
+import { revealOnView } from "./revealOnView";
 import { Icon } from "./Icons";
 import { useState } from "react";
 import type { State } from "./domain";
@@ -33,23 +35,23 @@ export function Management({
   return (
     <section className="content management">
       <p className="eyebrow">GESTÃO</p>
-      <div className="section-head">
+      <div className="section-head" ref={revealOnView}>
         <h1>Painel do estúdio</h1>
         <a href="#agendar" className="button">
           Novo agendamento <Icon name="arrow" />
         </a>
       </div>
-      <label className="management-section field">
-        Seção da gestão
-        <select value={tab} onChange={(e) => chooseSection(e.target.value)}>
-          {sections.map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="tabs">
+      <div className="management-section field">
+        <label htmlFor="management-section">Seção da gestão</label>
+        <Dropdown
+          id="management-section"
+          label="Seção da gestão"
+          value={tab}
+          options={sections.map(([value, label]) => ({ value, label }))}
+          onChange={chooseSection}
+        />
+      </div>
+      <div className="tabs" ref={revealOnView}>
         {sections.map(([id, label]) => (
           <button
             key={id}
@@ -67,6 +69,7 @@ export function Management({
         <>
           <h2>Bloquear um intervalo</h2>
           <form
+            ref={revealOnView}
             className="admin-form"
             onSubmit={(e) => {
               e.preventDefault();
@@ -95,20 +98,19 @@ export function Management({
                 setMessage("Ausência salva.");
             }}
           >
-            <label className="field">
-              Profissional
-              <select
-                aria-label="Profissional"
+            <div className="field">
+              <label htmlFor="absence-professional">Profissional</label>
+              <Dropdown
+                id="absence-professional"
+                label="Profissional"
                 value={pid}
-                onChange={(e) => setPid(e.target.value)}
-              >
-                {state.professionals.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={state.professionals.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                }))}
+                onChange={setPid}
+              />
+            </div>
             <label className="field">
               Data
               <input
@@ -150,7 +152,7 @@ export function Management({
           </form>
           <div className="block-list">
             {state.blocks.map((b) => (
-              <article key={b.id}>
+              <article key={b.id} ref={revealOnView}>
                 <strong>
                   {
                     state.professionals.find((p) => p.id === b.professional)
@@ -187,6 +189,7 @@ export function Management({
           <div className="admin-grid">
             {state.professionals.map((p) => (
               <form
+                ref={revealOnView}
                 className="admin-card"
                 key={p.id}
                 onSubmit={(e) => {
@@ -299,6 +302,7 @@ export function Management({
         <>
           <h2>Serviços e expediente</h2>
           <form
+            ref={revealOnView}
             className="admin-card"
             onSubmit={(e) => {
               e.preventDefault();
@@ -338,6 +342,7 @@ export function Management({
           <div className="admin-grid">
             {state.services.map((s) => (
               <form
+                ref={revealOnView}
                 className="admin-card"
                 key={s.id}
                 onSubmit={(e) => {
@@ -439,6 +444,7 @@ export function Management({
         <>
           <h2>Contatos de atendimento</h2>
           <form
+            ref={revealOnView}
             className="admin-form"
             onSubmit={(e) => {
               e.preventDefault();

@@ -1,3 +1,4 @@
+import { revealOnView } from "./revealOnView";
 import { Icon } from "./Icons";
 import { useState } from "react";
 import type { Booking, State } from "./domain";
@@ -17,7 +18,7 @@ export function BookingList({
   return (
     <div className="booking-list">
       {!bookings.length && (
-        <div className="empty">
+        <div className="empty" ref={revealOnView}>
           <h2>Sua agenda está livre.</h2>
           <p>Escolha os serviços e reserve seu horário.</p>
           <a className="button" href="#agendar">
@@ -26,7 +27,7 @@ export function BookingList({
         </div>
       )}
       {bookings.map((b) => (
-        <article className="reservation" key={b.id}>
+        <article className="reservation" key={b.id} ref={revealOnView}>
           <div className="reservation-top">
             <p className="eyebrow">{b.cancelled ? "CANCELADO" : "AGENDADO"}</p>
             <span>
