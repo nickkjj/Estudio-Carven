@@ -84,48 +84,26 @@
 }
 .gallery-frame:first-child {
   top: 4%;
-  left: 25%;
-  width: 48%;
-  height: 75%;
+  left: 31%;
+  width: 38%;
 }
 .gallery-frame:nth-child(2) {
-  left: 1%;
-  top: 40%;
-  width: 34%;
-  height: 40%;
+  left: 5%;
+  top: 30%;
+  width: 28%;
 }
 .gallery-frame:last-child {
-  right: 1%;
-  top: 24%;
-  width: 30%;
-  height: 50%;
+  right: 7%;
+  top: 17%;
+  width: 26%;
 }
-.gallery-art,
+/* Each original pairs two portraits. Frame the left portrait only. */
 .gallery-frame img {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 0.62;
   object-fit: cover;
-}
-.gallery-frame:first-child .gallery-art img {
-  transform: scale(1.45) rotate(-16deg);
-}
-.gallery-frame:nth-child(2) .gallery-art {
-  display: grid;
-  place-items: center;
-  background: var(--lime);
-  color: #181021;
-  font:
-    min(8vw, 116px) Anton,
-    sans-serif;
-  text-transform: uppercase;
-}
-.gallery-frame:last-child .gallery-art {
-  background: repeating-radial-gradient(
-    ellipse at 110% 15%,
-    #19082b 0 10px,
-    #bc94ff 11px 16px
-  );
+  object-position: 8% center;
 }
 @media (max-width: 940px) {
   .cover {
@@ -149,28 +127,22 @@
     max-width: 31ch;
   }
   .gallery-stage {
-    aspect-ratio: 0.76;
+    aspect-ratio: 0.6;
     margin-top: 8vw;
   }
   .gallery-frame:first-child {
-    left: 8%;
-    width: 73%;
-    height: 60%;
+    left: 17%;
+    width: 66%;
   }
   .gallery-frame:nth-child(2) {
     left: 0;
-    top: 55%;
-    width: 55%;
-    height: 31%;
-  }
-  .gallery-frame:nth-child(2) .gallery-art {
-    font-size: 12vw;
+    top: 45%;
+    width: 43%;
   }
   .gallery-frame:last-child {
     right: 0;
-    width: 37%;
-    height: 41%;
-    top: 34%;
+    width: 39%;
+    top: 36%;
   }
 }
 @keyframes carven-in {

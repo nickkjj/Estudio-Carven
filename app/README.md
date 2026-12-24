@@ -59,7 +59,7 @@ WhatsApp **e** e-mail têm registros simulados, nunca envios reais. A prévia id
 - Ícones Font Awesome Free em `src/Icons.tsx`, com imports individuais dos pacotes oficiais e estilos locais. Os botões mantêm texto ou nome acessível, e os ícones decorativos ficam ocultos para leitores de tela. Evitar emojis e caracteres usados como ícones na interface.
 
 - `public/logo.jpg`: cópia integral sem edição de `referencias/marca/logo-original.jpg`, fornecida por Nicolas. Proporção/fundo/desenho preservados; exibida com proporção quadrada em cabeçalho e rodapé.
-- `src/Home.tsx` integra a abertura à capa com o símbolo original. A galeria usa três artes provisórias. Quando as fotos do estúdio chegarem, preencher `photo` em cada entrada de `frames` com o caminho público e a descrição da foto. A rolagem é estática com movimento reduzido.
+- `src/Home.tsx` integra a abertura à capa com o símbolo original. A galeria usa três fotos do [perfil do Estúdio Carven no Google Maps](https://maps.app.goo.gl/2Njb4psFecWCt4C26?g_st=ic), em WebP local em `public/estudio`. O CSS enquadra o retrato esquerdo de cada montagem. A rolagem é estática com movimento reduzido.
 - Fontes Anton e Manrope via Fontsource em WOFF2 local, sem requisições externas/CDN. Tema carvão/roxo/lima com variante clara persistente. Cores são tradução da referência, sem alegação de códigos oficiais.
 - Endereço, equipe, expediente e meios de pagamento conforme capturas fornecidas. Perfil do Instagram não foi lido/importado. Nenhum depoimento ou foto do estabelecimento inventado.
 

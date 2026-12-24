@@ -4,15 +4,22 @@ import { revealOnView } from "./revealOnView";
 import { useMediaQuery } from "./useMediaQuery";
 import "./home.css";
 
-type GalleryFrame = {
-  speed: number;
-  photo?: { src: string; alt: string };
-};
-
-const frames: GalleryFrame[] = [
-  { speed: -0.09 },
-  { speed: 0.15 },
-  { speed: -0.17 },
+const frames = [
+  {
+    speed: -0.09,
+    src: "/estudio/salao.webp",
+    alt: "Equipe do Carven atendendo nas cadeiras do salão",
+  },
+  {
+    speed: 0.15,
+    src: "/estudio/barba.webp",
+    alt: "Barbeiro ajustando o contorno da barba de um cliente",
+  },
+  {
+    speed: -0.17,
+    src: "/estudio/finalizacao.webp",
+    alt: "Barbeiro finalizando um corte com o secador junto à janela",
+  },
 ];
 
 function Gallery() {
@@ -60,21 +67,9 @@ function Gallery() {
         Por dentro do Carven
       </h2>
       <div className="gallery-stage">
-        {frames.map(({ photo }, index) => (
-          <div className="gallery-frame" key={index} ref={revealOnView}>
-            {photo ? (
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div className="gallery-art" aria-hidden="true">
-                {index === 0 && <img src="/logo.jpg" alt="" />}
-                {index === 1 && <span>Carven</span>}
-              </div>
-            )}
+        {frames.map(({ src, alt }) => (
+          <div className="gallery-frame" key={src} ref={revealOnView}>
+            <img src={src} alt={alt} loading="lazy" decoding="async" />
           </div>
         ))}
       </div>
