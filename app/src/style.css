@@ -434,6 +434,28 @@ footer {
   height: 100%;
   object-fit: cover;
 }
+.team-grid article h3,
+.professionals .choice-name strong,
+.timeline-identity h2 {
+  transition: color 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .team-grid article:hover h3,
+  .professionals button:not(:disabled):hover .choice-name strong,
+  .timeline-identity:has(.portrait):hover h2 {
+    color: var(--purple);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portrait img {
+    transition: transform 300ms ease;
+  }
+  .team-grid article:hover .portrait img,
+  .professionals button:not(:disabled):hover .portrait img,
+  .timeline-identity:hover .portrait img {
+    transform: scale(1.09);
+  }
+}
 .choice-name,
 .timeline-identity {
   display: flex;
