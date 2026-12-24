@@ -86,10 +86,14 @@ for (const [name, engine] of [
     await page.getByLabel("Data selecionada").inputValue(),
     "2028-02-29",
   );
-  const grid = page.locator(".day-grid");
+  const grid = page.getByRole("list", { name: "Linha do tempo do dia" });
   assert.doesNotMatch(await grid.innerText(), /Do not show/);
-  assert.match(await grid.innerText(), /10:01–10:43/);
-  assert.match(await grid.innerText(), /10:43–11:21/);
+  const currentBand = grid.locator(".time-band").filter({ hasText: "Agora" });
+  assert.match(await currentBand.innerText(), /Reservado/);
+  assert.match(await currentBand.innerText(), /Cliente ongoing/);
+  for (const person of fixture.professionals) {
+    assert.ok((await currentBand.innerText()).includes(person.name));
+  }
   assert.match(await grid.innerText(), /Indisponível/);
   if (name === "chromium") {
     await page.screenshot({
@@ -97,6 +101,15 @@ for (const [name, engine] of [
       fullPage: true,
     });
     await page.setViewportSize({ width: 390, height: 844 });
+    const calendar = page.getByRole("button", {
+      name: "Calendário",
+      exact: true,
+    });
+    assert.equal(await calendar.getAttribute("aria-expanded"), "false");
+    await calendar.click();
+    await page.getByLabel("Data selecionada").fill("2028-03-01");
+    assert.equal(await calendar.getAttribute("aria-expanded"), "false");
+    await page.getByRole("button", { name: "Dia anterior" }).click();
     await page.screenshot({
       path: `${output}/agenda-active-mobile.png`,
       fullPage: true,
@@ -104,22 +117,35 @@ for (const [name, engine] of [
     await page.setViewportSize({ width: 1440, height: 1000 });
   }
   await page.getByLabel("Profissional", { exact: true }).selectOption("borges");
-  assert.equal(await page.locator(".professional-day").count(), 1);
+  assert.doesNotMatch(
+    await grid.innerText(),
+    /Jota Cuts|Leo du Corte|Songs Barber/,
+  );
+  assert.equal(
+    await grid.locator('[aria-label="Das 10:01 às 10:43"]').count(),
+    1,
+  );
+  assert.equal(
+    await grid.locator('[aria-label="Das 10:43 às 11:21"]').count(),
+    1,
+  );
   assert.equal(await page.locator(".interval-occupied").count(), 3);
   assert.match(await page.locator(".agenda-records h2").innerText(), /\(3\)/);
   await page
-    .getByRole("button", { name: "Todos os agendamentos", exact: true })
+    .getByRole("button", { name: "Todas as reservas", exact: true })
     .click();
   assert.equal(await page.locator(".agenda-row").count(), 5);
   assert.match(
     await page.locator(".agenda-row").first().innerText(),
     /Cliente past/,
   );
-  await page.getByLabel("Status da lista").selectOption("cancelled");
+  await page.getByLabel("Status da reserva").selectOption("cancelled");
   assert.equal(await page.locator(".agenda-row").count(), 1);
-  await page.getByLabel("Status da lista").selectOption("active");
+  await page.getByLabel("Status da reserva").selectOption("active");
   assert.equal(await page.locator(".agenda-row").count(), 4);
-  await page.getByRole("button", { name: "Dia", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Linha do tempo", exact: true })
+    .click();
   await page
     .getByRole("button", { name: /^Ver reserva de Cliente ongoing, 10:01/ })
     .focus();
@@ -151,6 +177,7 @@ for (const [name, engine] of [
   assert.equal(await page.locator(".interval-occupied").count(), 2);
   await page.reload();
   await page.locator(".calendar-card").waitFor();
+  await page.getByLabel("Profissional", { exact: true }).selectOption("borges");
   assert.equal(await page.locator(".interval-occupied").count(), 2);
   await page.goto(base + "#reservas");
   await page.getByRole("button", { name: /^Próximos/ }).waitFor();

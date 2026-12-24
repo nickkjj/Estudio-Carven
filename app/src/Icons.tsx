@@ -15,6 +15,10 @@ import {
   faXmark,
   faBars,
   faStar,
+  faCircleCheck,
+  faLock,
+  faList,
+  faChevronDown,
 } from "@fortawesome/free-solid-svg-icons";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import "@fortawesome/fontawesome-svg-core/styles.css";
@@ -36,6 +40,10 @@ const icons = {
   close: faXmark,
   menu: faBars,
   star: faStar,
+  available: faCircleCheck,
+  lock: faLock,
+  list: faList,
+  chevron: faChevronDown,
 };
 
 export function Icon({ name }: { name: keyof typeof icons }) {

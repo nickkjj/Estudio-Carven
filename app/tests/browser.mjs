@@ -227,13 +227,13 @@ assert.equal(await page.evaluate(() => document.activeElement?.id), "conteudo");
 assert.equal(await page.locator("h1").count(), 1);
 assert.equal(await page.locator("canvas").count(), 0);
 await page.goto(base + "#gestao");
-await click(page, "Ausências");
-await page.getByRole("combobox").selectOption("leo");
+await page.getByLabel("Seção da gestão").selectOption("ausencias");
+await page.getByLabel("Profissional", { exact: true }).selectOption("leo");
 await page.getByLabel("Data", { exact: true }).fill("2099-12-23");
 await click(page, "Salvar ausência");
 assert.ok((await page.getByRole("status").innerText()).includes("salva"));
 await page.reload();
-await click(page, "Ausências");
+await page.getByLabel("Seção da gestão").selectOption("ausencias");
 assert.ok(
   (await page.locator(".block-list").innerText()).includes("2099-12-23"),
 );

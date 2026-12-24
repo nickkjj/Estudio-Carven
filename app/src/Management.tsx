@@ -4,6 +4,14 @@ import type { State } from "./domain";
 import { minutes, time, today } from "./domain";
 import { update } from "./repository";
 import { Agenda } from "./Agenda";
+const sections = [
+  ["agenda", "Agenda"],
+  ["ausencias", "Ausências"],
+  ["equipe", "Habilidades e escalas"],
+  ["catalogo", "Serviços e expediente"],
+  ["contatos", "Contatos"],
+];
+
 export function Management({
   state,
   change,
@@ -18,6 +26,10 @@ export function Management({
   const [end, setEnd] = useState("13:00");
   const [reason, setReason] = useState("Indisponível");
   const [message, setMessage] = useState("");
+  function chooseSection(id: string) {
+    setTab(id);
+    setMessage("");
+  }
   return (
     <section className="content management">
       <p className="eyebrow">GESTÃO</p>
@@ -27,22 +39,23 @@ export function Management({
           Novo agendamento <Icon name="arrow" />
         </a>
       </div>
+      <label className="management-section field">
+        Seção da gestão
+        <select value={tab} onChange={(e) => chooseSection(e.target.value)}>
+          {sections.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="tabs">
-        {[
-          ["agenda", "Agenda"],
-          ["ausencias", "Ausências"],
-          ["equipe", "Habilidades e escalas"],
-          ["catalogo", "Serviços e expediente"],
-          ["contatos", "Contatos"],
-        ].map(([id, label]) => (
+        {sections.map(([id, label]) => (
           <button
             key={id}
             aria-pressed={tab === id}
             className={tab === id ? "selected" : ""}
-            onClick={() => {
-              setTab(id);
-              setMessage("");
-            }}
+            onClick={() => chooseSection(id)}
           >
             {label}
           </button>

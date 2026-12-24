@@ -1,3 +1,4 @@
+import { Portrait } from "./Portrait";
 import { Icon } from "./Icons";
 import { useEffect, useRef, useState } from "react";
 import type { State, Service, CustomerErrors } from "./domain";
@@ -283,15 +284,7 @@ function Team({ state }: { state: State }) {
       <div className="team-grid">
         {state.professionals.map((p) => (
           <article key={p.id}>
-            <div className="avatar">
-              <span>
-                {p.name
-                  .split(" ")
-                  .map((x) => x[0])
-                  .slice(0, 2)
-                  .join("")}
-              </span>
-            </div>
+            <Portrait person={p} large />
             <h3>{p.name}</h3>
             <p>{p.owner ? "Proprietário" : "Profissional do estúdio"}</p>
             <a className="text-link" href="#agendar">
@@ -437,7 +430,10 @@ function BookingFlow({
                     className={professional === p.id ? "selected" : ""}
                     onClick={() => setProfessional(p.id)}
                   >
-                    <strong>{p.name}</strong>
+                    <span className="choice-name">
+                      <Portrait person={p} />
+                      <strong>{p.name}</strong>
+                    </span>
                     <small>
                       {eligible.some((x) => x.id === p.id)
                         ? "Compatível com sua seleção"

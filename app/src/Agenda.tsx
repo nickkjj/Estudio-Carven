@@ -1,13 +1,10 @@
+import { Portrait } from "./Portrait";
 import { Icon } from "./Icons";
 import { useEffect, useRef, useState } from "react";
 import type { State } from "./domain";
-import { money, prettyDate, time, today } from "./domain";
-import {
-  chronological,
-  dayIntervals,
-  monthDays,
-  moveMonth,
-} from "./calendarProjection";
+import { money, nextDate, prettyDate, time, today } from "./domain";
+import { chronological, monthDays, moveMonth } from "./calendarProjection";
+import { DayTimeline } from "./DayTimeline";
 import { BookingList } from "./Bookings";
 import { cancel } from "./repository";
 import { useAgendaClock } from "./useAgendaClock";
@@ -27,12 +24,24 @@ export function Agenda({
   const [selected, setSelected] = useState("");
   const [message, setMessage] = useState("");
   const detail = useRef<HTMLDivElement>(null);
+  const previousTrigger = useRef<HTMLButtonElement | null>(null);
+  const calendarToggle = useRef<HTMLButtonElement>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const openBooking = (id: string, trigger: HTMLButtonElement) => {
+    previousTrigger.current = trigger;
+    setSelected(id);
+    detail.current?.focus();
+  };
   const now = useAgendaClock();
   const chooseDate = (key: string) => {
     if (!key) return;
     setDate(key);
     setMonth(key.slice(0, 7));
     setMode("day");
+    if (calendarOpen) {
+      setCalendarOpen(false);
+      calendarToggle.current?.focus();
+    }
   };
   const professionals = state.professionals.filter((p) => !pid || p.id === pid);
   const active = state.bookings.filter(
@@ -62,10 +71,23 @@ export function Agenda({
     return true;
   };
   const monthLabel = prettyDate(`${month}-01`).replace(/^.*?,?\s*1 de /, "");
+  const dayCount = active.filter((b) => b.date === date).length;
   return (
     <div className="agenda-workspace">
       <aside className="agenda-sidebar">
-        <div className="calendar-card">
+        <button
+          ref={calendarToggle}
+          className="calendar-toggle"
+          aria-expanded={calendarOpen}
+          aria-controls="agenda-calendar"
+          onClick={() => setCalendarOpen(!calendarOpen)}
+        >
+          <Icon name="calendar" /> Calendário <Icon name="chevron" />
+        </button>
+        <div
+          id="agenda-calendar"
+          className={`calendar-card ${calendarOpen ? "is-open" : ""}`}
+        >
           <div className="calendar-heading">
             <h2 aria-live="polite">{monthLabel}</h2>
             <div>
@@ -83,12 +105,6 @@ export function Agenda({
               </button>
             </div>
           </div>
-          <button
-            className="calendar-today secondary"
-            onClick={() => chooseDate(today())}
-          >
-            Hoje
-          </button>
           <div className="calendar-weekdays" aria-hidden="true">
             {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
               <span key={i}>{d}</span>
@@ -117,10 +133,8 @@ export function Agenda({
             })}
           </div>
           <p className="calendar-note">
-            <span className="calendar-dot" /> Dias com agendamentos ativos
+            <span className="calendar-dot" /> Dias com reservas
           </p>
-        </div>
-        <div className="agenda-controls">
           <label className="field">
             Data selecionada
             <input
@@ -129,6 +143,28 @@ export function Agenda({
               onChange={(e) => chooseDate(e.target.value)}
             />
           </label>
+        </div>
+      </aside>
+      <div className="agenda-main">
+        <div className="agenda-toolbar">
+          <div
+            className="agenda-view"
+            role="group"
+            aria-label="Visualização da agenda"
+          >
+            <button
+              aria-pressed={mode === "day"}
+              onClick={() => setMode("day")}
+            >
+              <Icon name="clock" /> Linha do tempo
+            </button>
+            <button
+              aria-pressed={mode === "all"}
+              onClick={() => setMode("all")}
+            >
+              <Icon name="list" /> Todas as reservas
+            </button>
+          </div>
           <div className="field">
             <label htmlFor="agenda-professional">Profissional</label>
             <select
@@ -144,119 +180,52 @@ export function Agenda({
               ))}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="agenda-status">Status da lista</label>
-            <select
-              id="agenda-status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="all">Todos os status</option>
-              <option value="active">Ativos</option>
-              <option value="cancelled">Cancelados</option>
-            </select>
-          </div>
-          <button
-            className="secondary"
-            onClick={() => {
-              setPid("");
-              setStatus("all");
-            }}
-          >
-            Limpar filtros
-          </button>
-        </div>
-      </aside>
-      <div className="agenda-main">
-        <div className="agenda-view tabs" aria-label="Visualização da agenda">
-          <button
-            aria-pressed={mode === "day"}
-            className={mode === "day" ? "selected" : ""}
-            onClick={() => setMode("day")}
-          >
-            Dia
-          </button>
-          <button
-            aria-pressed={mode === "all"}
-            className={mode === "all" ? "selected" : ""}
-            onClick={() => setMode("all")}
-          >
-            Todos os agendamentos
-          </button>
         </div>
         <p role="status" className="agenda-feedback">
           {message}
         </p>
         {mode === "day" && (
-          <>
+          <section
+            className="timeline-panel"
+            aria-label="Disponibilidade por horário"
+          >
             <div className="agenda-day-heading">
-              <p className="eyebrow">AGENDA DO DIA</p>
-              <h2>{prettyDate(date)}</h2>
-              <p className="muted">
-                {active.filter((b) => b.date === date).length} agendamentos
-                ativos · expediente {time(state.open)}–{time(state.close)}
-              </p>
-            </div>
-            <p className="agenda-hint">
-              As janelas livres dependem dos serviços escolhidos para receber
-              uma nova reserva.
-            </p>
-            <div className="day-grid">
-              {professionals.map((p) => (
-                <section
-                  className="professional-day"
-                  key={p.id}
-                  aria-label={`Agenda de ${p.name}`}
+              <div className="timeline-identity">
+                {pid && professionals[0] && (
+                  <Portrait person={professionals[0]} />
+                )}
+                <div>
+                  <p className="agenda-date">{prettyDate(date)}</p>
+                  <h2>{pid ? professionals[0]?.name : "Agenda da equipe"}</h2>
+                  <p className="agenda-count">
+                    {dayCount} {dayCount === 1 ? "reserva" : "reservas"} no dia
+                  </p>
+                </div>
+              </div>
+              <div className="day-pager">
+                <button
+                  aria-label="Dia anterior"
+                  onClick={() => chooseDate(nextDate(date, -1))}
                 >
-                  <div className="professional-day-heading">
-                    <h3>{p.name}</h3>
-                    <small>
-                      Escala {time(p.start)}–{time(p.end)}
-                    </small>
-                  </div>
-                  <ol className="agenda-intervals">
-                    {dayIntervals(state, p.id, date, now).map((interval) => (
-                      <li
-                        key={interval.start}
-                        className={`agenda-interval interval-${interval.kind}`}
-                      >
-                        <span className="interval-time">
-                          {time(interval.start)}–{time(interval.end)}
-                        </span>
-                        <div>
-                          <strong>
-                            {
-                              {
-                                free: "Livre",
-                                occupied: "Ocupado",
-                                blocked: "Bloqueado",
-                                past: "Encerrado",
-                              }[interval.kind]
-                            }
-                          </strong>
-                          {interval.labels.map((label, i) => (
-                            <small key={i}>{label}</small>
-                          ))}
-                          {interval.bookings
-                            .filter((b) => !b.demo)
-                            .map((b) => (
-                              <button
-                                className="interval-booking"
-                                key={b.id}
-                                onClick={() => setSelected(b.id)}
-                                aria-label={`Ver reserva de ${b.customer}, ${time(b.start)}, ${p.name}`}
-                              >
-                                {b.customer} <Icon name="arrow" />
-                              </button>
-                            ))}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              ))}
+                  <Icon name="left" />
+                </button>
+                <button onClick={() => chooseDate(today())}>Hoje</button>
+                <button
+                  aria-label="Próximo dia"
+                  onClick={() => chooseDate(nextDate(date))}
+                >
+                  <Icon name="arrow" />
+                </button>
+              </div>
             </div>
-          </>
+            <DayTimeline
+              state={state}
+              team={professionals}
+              date={date}
+              now={now}
+              onBooking={openBooking}
+            />
+          </section>
         )}
         {booking && (
           <div
@@ -270,9 +239,12 @@ export function Agenda({
               <button
                 onClick={() => {
                   setSelected("");
-                  document
-                    .querySelector<HTMLButtonElement>(".agenda-view button")
-                    ?.focus();
+                  if (previousTrigger.current?.isConnected)
+                    previousTrigger.current.focus();
+                  else
+                    document
+                      .querySelector<HTMLButtonElement>(".agenda-view button")
+                      ?.focus();
                 }}
               >
                 Fechar detalhes
@@ -289,27 +261,29 @@ export function Agenda({
         <div className="agenda-records">
           <div className="section-head">
             <div>
-              <p className="eyebrow">
-                {mode === "all" ? "HISTÓRICO COMPLETO" : "RESERVAS DO DIA"}
-              </p>
               <h2>
-                Agendamentos <span>({records.length})</span>
+                {mode === "all" ? "Todas as reservas" : "Reservas do dia"}{" "}
+                <span>({records.length})</span>
               </h2>
             </div>
+            <div className="field">
+              <label htmlFor="agenda-status">Status da reserva</label>
+              <select
+                id="agenda-status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+              >
+                <option value="all">Qualquer status</option>
+                <option value="active">Reservadas</option>
+                <option value="cancelled">Canceladas</option>
+              </select>
+            </div>
           </div>
-          <p className="muted">
-            {mode === "all" ? "Todas as datas" : prettyDate(date)} ·{" "}
-            {pid ? professionals[0]?.name : "Toda a equipe"} ·{" "}
-            {status === "all"
-              ? "Todos os status"
-              : status === "active"
-                ? "Ativos"
-                : "Cancelados"}
-            . Ordem: mais antigos primeiro.
-          </p>
           {!records.length ? (
             <p className="agenda-empty">
-              Nenhum agendamento para estes filtros.
+              {mode === "day"
+                ? "Nenhuma reserva neste dia para a seleção atual."
+                : "Nenhuma reserva para a seleção atual."}
             </p>
           ) : (
             <div className="agenda-list">
@@ -318,7 +292,7 @@ export function Agenda({
                   key={b.id}
                   className="agenda-row"
                   aria-label={`Ver reserva de ${b.customer}, ${prettyDate(b.date)}, ${time(b.start)}`}
-                  onClick={() => setSelected(b.id)}
+                  onClick={(event) => openBooking(b.id, event.currentTarget)}
                 >
                   <span>
                     <strong>{prettyDate(b.date)}</strong>
@@ -339,7 +313,7 @@ export function Agenda({
                   <span>
                     <strong>{money(b.cents)}</strong>
                     <small>
-                      {b.cancelled ? "Cancelado" : "Agendado"}{" "}
+                      {b.cancelled ? "Cancelada" : "Reservada"}{" "}
                       <Icon name="arrow" />
                     </small>
                   </span>
