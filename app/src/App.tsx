@@ -1,7 +1,7 @@
 import { revealOnView } from "./revealOnView";
 import { Portrait } from "./Portrait";
 import { Icon } from "./Icons";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { useMediaQuery } from "./useMediaQuery";
 import type { State, Service, CustomerErrors } from "./domain";
 import {
@@ -18,7 +18,8 @@ import {
   validateCustomer,
 } from "./domain";
 import { load, save, update, reserve } from "./repository";
-import { Hero, Catalog, Options, instagram, map } from "./Studio";
+import { Home } from "./Home";
+import { Catalog, Options, instagram, map } from "./Studio";
 import { Management } from "./Management";
 import { CustomerBookings } from "./CustomerBookings";
 
@@ -34,6 +35,36 @@ export function App() {
     }
   });
   const [page, setPage] = useState(location.hash.slice(1) || "inicio");
+  const [destination, setDestination] = useState(page);
+  const [firstVisit, setFirstVisit] = useState(true);
+  const main = useRef<HTMLElement>(null);
+  const reduced = useMediaQuery("(prefers-reduced-motion: reduce)");
+  useLayoutEffect(() => {
+    if (page === destination) return;
+    const outgoing =
+      main.current?.querySelector("dialog[open]") ?? main.current;
+    const swap = () => {
+      setFirstVisit(false);
+      setPage(destination);
+      window.scrollTo(0, 0);
+    };
+    if (reduced || !outgoing?.animate) {
+      swap();
+      return;
+    }
+    const exit = outgoing.animate(
+      [
+        { opacity: 1, filter: "blur(0px)" },
+        { opacity: 0, filter: "blur(5px)" },
+      ],
+      { duration: 170, easing: "ease-in", fill: "forwards" },
+    );
+    exit.onfinish = swap;
+    return () => {
+      exit.onfinish = null;
+      exit.cancel();
+    };
+  }, [page, destination, reduced]);
   const [menu, setMenu] = useState(false);
   const compactNav = useMediaQuery("(max-width: 940px)");
   const [theme, setTheme] = useState(() => {
@@ -74,9 +105,8 @@ export function App() {
       // A fresh hash entry came from a route inside this site.
       if (history.state?.carvenBack === undefined)
         history.replaceState({ ...history.state, carvenBack: true }, "");
-      setPage(location.hash.slice(1) || "inicio");
+      setDestination(location.hash.slice(1) || "inicio");
       setMenu(false);
-      window.scrollTo(0, 0);
     };
     const storage = () => {
       try {
@@ -94,9 +124,8 @@ export function App() {
   }, []);
   const replacePage = (destination: string) => {
     history.replaceState(history.state, "", "#" + destination);
-    setPage(destination);
+    setDestination(destination);
     setMenu(false);
-    window.scrollTo(0, 0);
   };
   const goBack = () => {
     setMenu(false);
@@ -142,7 +171,11 @@ export function App() {
       >
         Pular para conteúdo
       </a>
-      <header>
+      <header
+        className={
+          firstVisit && page === "inicio" ? "opening-header" : undefined
+        }
+      >
         <a
           className="brand"
           ref={revealOnView}
@@ -207,8 +240,8 @@ export function App() {
           </button>
         </div>
       )}
-      <main id="conteudo" tabIndex={-1}>
-        <Fragment key={page}>
+      <main id="conteudo" tabIndex={-1} ref={main} inert={page !== destination}>
+        <div key={page} className={firstVisit ? "route" : "route route-enter"}>
           {page !== "inicio" && page !== "agendar" && (
             <div className="page-back" ref={revealOnView}>
               <button type="button" onClick={goBack}>
@@ -216,20 +249,14 @@ export function App() {
               </button>
             </div>
           )}
-          {(page === "inicio" || page === "agendar") && <Hero />}
-          {(page === "inicio" || page === "servicos") && (
+          {page === "inicio" && <Home intro={firstVisit} />}
+          {page === "servicos" && (
             <Catalog
               services={state.services}
               toggle={toggle}
               quote={quote}
               notice={notice}
             />
-          )}
-          {page === "inicio" && (
-            <>
-              <Team state={state} />
-              <Visit />
-            </>
           )}
           {page === "equipe" && <Team state={state} />}
           {page === "visite" && <Visit />}
@@ -284,7 +311,7 @@ export function App() {
               <a href="#inicio">Voltar ao início</a>
             </section>
           )}
-        </Fragment>
+        </div>
       </main>
       <footer ref={revealOnView}>
         <a className="brand" href="#inicio">

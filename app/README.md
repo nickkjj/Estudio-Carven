@@ -42,7 +42,7 @@ npm run test:browser
 - `src/Management.tsx`: agenda, ausências por data, habilidades, escala/pausa recorrente individual, valores/durações/inclusões e contatos futuros.
 - `src/Agenda.tsx` e `calendarProjection.ts`: calendário mensal e projeção dos intervalos reais da agenda, sem alterar a disponibilidade de reserva.
 - `src/CustomerBookings.tsx` e `Bookings.tsx`: filtros do cliente, detalhes e cancelamento com confirmação e retorno de persistência.
-- `src/Studio.tsx`: abertura, catálogo e seleção compartilhada com a reserva. A versão publicada usa um resumo de serviços e valor, sem prévia 3D. A branch `backup` preserva a implementação anterior com a caveira.
+- `src/Studio.tsx`: catálogo e seleção compartilhada com a reserva. A versão publicada usa um resumo de serviços e valor, sem prévia 3D. A branch `backup` preserva a implementação anterior com a caveira.
 
 Nome precisa conter texto depois de remover espaços externos. Telefone aceita de 10 a 15 dígitos, espaços, parênteses, hífen e prefixo +. O protótipo valida formato, sem consultar o WhatsApp.
 
@@ -59,7 +59,7 @@ WhatsApp **e** e-mail têm registros simulados, nunca envios reais. A prévia id
 - Ícones Font Awesome Free em `src/Icons.tsx`, com imports individuais dos pacotes oficiais e estilos locais. Os botões mantêm texto ou nome acessível, e os ícones decorativos ficam ocultos para leitores de tela. Evitar emojis e caracteres usados como ícones na interface.
 
 - `public/logo.jpg`: cópia integral sem edição de `referencias/marca/logo-original.jpg`, fornecida por Nicolas. Proporção/fundo/desenho preservados; exibida com proporção quadrada em cabeçalho e rodapé.
-- `public/carven-*.webp` é uma foto editorial ilustrativa gerada por IA para o protótipo. Não retrata o estúdio, seus profissionais nem clientes reais.
+- `src/Home.tsx` integra a abertura à capa com o símbolo original. A galeria usa três artes provisórias. Quando as fotos do estúdio chegarem, preencher `photo` em cada entrada de `frames` com o caminho público e a descrição da foto. A rolagem é estática com movimento reduzido.
 - Fontes Anton e Manrope via Fontsource em WOFF2 local, sem requisições externas/CDN. Tema carvão/roxo/lima com variante clara persistente. Cores são tradução da referência, sem alegação de códigos oficiais.
 - Endereço, equipe, expediente e meios de pagamento conforme capturas fornecidas. Perfil do Instagram não foi lido/importado. Nenhum depoimento ou foto do estabelecimento inventado.
 

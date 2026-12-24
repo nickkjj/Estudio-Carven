@@ -1,0 +1,205 @@
+.cover {
+  min-height: calc(100vh - 84px);
+  min-height: calc(100svh - 84px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-block: 54px 106px;
+  background:
+    radial-gradient(ellipse at 50% 26%, #6d15b870, transparent 57%),
+    radial-gradient(ellipse at 50% -20%, #49157d88, transparent 74%), #0d0d10;
+  color: #fff;
+}
+.hero-mark {
+  position: relative;
+  width: min(64vw, clamp(210px, 26vw, 440px));
+  aspect-ratio: 2;
+  margin-bottom: clamp(26px, 4vh, 52px);
+}
+.hero-mark svg {
+  position: absolute;
+}
+.hero-mark img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 142%;
+  transform: translate(-50%, -50%);
+  filter: url(#carven-ink);
+  pointer-events: none;
+}
+.cover h1 {
+  font-size: clamp(50px, 6.2vw, 108px);
+  line-height: 1.12;
+  margin-bottom: 18px;
+}
+.cover h1 em {
+  font-style: normal;
+  color: var(--lime);
+}
+.cover p {
+  max-width: 60ch;
+  margin: 0 auto 30px;
+  color: #e0d8eb;
+  font-size: clamp(16px, 1.35vw, 21px);
+  text-wrap: balance;
+}
+.cover .button {
+  gap: 32px;
+  padding-inline: 28px;
+  font-size: 16px;
+}
+.gallery-jump {
+  position: absolute;
+  bottom: 22px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: #ffffff52;
+  background: transparent;
+}
+.studio-gallery {
+  overflow: hidden;
+  text-align: center;
+  padding: clamp(70px, 10vw, 160px) var(--pad) 64px;
+}
+.studio-gallery h2 {
+  font-size: min(9.4vw, 142px);
+  position: relative;
+  z-index: 3;
+  margin: 0;
+}
+.gallery-stage {
+  position: relative;
+  aspect-ratio: 1.38;
+  margin: 4vw auto 0;
+  max-width: 1260px;
+}
+.gallery-frame {
+  position: absolute;
+  overflow: hidden;
+}
+.gallery-frame:first-child {
+  top: 4%;
+  left: 25%;
+  width: 48%;
+  height: 75%;
+}
+.gallery-frame:nth-child(2) {
+  left: 1%;
+  top: 40%;
+  width: 34%;
+  height: 40%;
+}
+.gallery-frame:last-child {
+  right: 1%;
+  top: 24%;
+  width: 30%;
+  height: 50%;
+}
+.gallery-art,
+.gallery-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-frame:first-child .gallery-art img {
+  transform: scale(1.45) rotate(-16deg);
+}
+.gallery-frame:nth-child(2) .gallery-art {
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  color: #181021;
+  font:
+    min(8vw, 116px) Anton,
+    sans-serif;
+  text-transform: uppercase;
+}
+.gallery-frame:last-child .gallery-art {
+  background: repeating-radial-gradient(
+    ellipse at 110% 15%,
+    #19082b 0 10px,
+    #bc94ff 11px 16px
+  );
+}
+@media (max-width: 940px) {
+  .cover {
+    min-height: calc(100vh - 70px);
+    min-height: calc(100svh - 70px);
+  }
+}
+@media (max-width: 700px) {
+  .cover {
+    min-height: calc(100vh - 66px);
+    min-height: calc(100svh - 66px);
+    padding-block: 44px 96px;
+  }
+  .cover h1 {
+    font-size: 11.5vw;
+  }
+  .cover h1 em {
+    display: block;
+  }
+  .cover p {
+    max-width: 31ch;
+  }
+  .gallery-stage {
+    aspect-ratio: 0.76;
+    margin-top: 8vw;
+  }
+  .gallery-frame:first-child {
+    left: 8%;
+    width: 73%;
+    height: 60%;
+  }
+  .gallery-frame:nth-child(2) {
+    left: 0;
+    top: 55%;
+    width: 55%;
+    height: 31%;
+  }
+  .gallery-frame:nth-child(2) .gallery-art {
+    font-size: 12vw;
+  }
+  .gallery-frame:last-child {
+    right: 0;
+    width: 37%;
+    height: 41%;
+    top: 34%;
+  }
+}
+@keyframes carven-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening .hero-mark {
+    animation: carven-in 700ms ease-out backwards;
+  }
+  .opening-header,
+  .opening .cover-copy,
+  .opening .gallery-jump {
+    animation: carven-in 540ms 650ms ease-out backwards;
+  }
+  .opening-header:focus-within,
+  .opening:focus-within .cover-copy,
+  .opening:focus-within .gallery-jump {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+  .route-enter,
+  .route-enter .booking-modal[open] {
+    animation: carven-in 310ms ease-out backwards;
+  }
+}

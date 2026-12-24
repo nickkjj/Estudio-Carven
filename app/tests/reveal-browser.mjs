@@ -50,39 +50,28 @@ for (const [name, engine] of [
   };
 
   await page.goto(base);
-  await waitReveal(".cover-copy");
-  assert.equal(
-    await page.evaluate(() => {
-      const entry = window.reveals.find(({ element }) =>
-        element.matches(".cover-copy"),
-      );
-      return (
-        entry.keyframes[0].opacity < entry.keyframes[1].opacity &&
-        entry.keyframes[1].filter === "blur(0px)"
-      );
-    }),
-    true,
-  );
-  assert.equal(await count(".team-grid article"), 0);
-  const portrait = page.locator(".team-grid article").first();
-  await portrait.scrollIntoViewIfNeeded();
-  await waitReveal(".team-grid article");
-  await page.waitForTimeout(520);
-  const original = await portrait.evaluate(
-    (element) =>
-      window.reveals.filter((entry) => entry.element === element).length,
-  );
+  const logo = page.locator(".hero-mark");
+  const openingBox = await logo.boundingBox();
+  await page.waitForTimeout(1300);
+  assert.deepEqual(await logo.boundingBox(), openingBox);
+  assert.equal(await page.locator(".catalog, .team, .visit").count(), 0);
+  const frame = page.locator(".gallery-frame").first();
+  await frame.scrollIntoViewIfNeeded();
+  await waitReveal(".gallery-frame");
+  await page.waitForTimeout(550);
+  const before = await frame.evaluate((el) => el.style.transform);
+  await page.evaluate(() => window.scrollBy(0, -180));
+  await page.waitForTimeout(120);
+  assert.notEqual(await frame.evaluate((el) => el.style.transform), before);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await portrait.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(520);
+  await frame.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
   assert.equal(
-    await portrait.evaluate(
-      (element) =>
-        window.reveals.filter((entry) => entry.element === element).length,
+    await frame.evaluate(
+      (el) => window.reveals.filter((entry) => entry.element === el).length,
     ),
-    original,
+    1,
   );
-
   await page.evaluate(() => window.scrollTo(0, 0));
   await menu.click();
   await page.waitForFunction(
@@ -115,6 +104,8 @@ for (const [name, engine] of [
     () => !location.hash || location.hash === "#inicio",
   );
 
+  await logo.waitFor();
+  assert.equal(await page.locator(".opening").count(), 0);
   await page.goto(base + "#gestao");
   const dropdown = page.getByRole("combobox", {
     name: "Profissional",
@@ -170,6 +161,13 @@ for (const [name, engine] of [
   }
 
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(base + "#inicio");
+  await logo.waitFor();
+  await frame.scrollIntoViewIfNeeded();
+  assert.equal(
+    await frame.evaluate((el) => getComputedStyle(el).transform),
+    "none",
+  );
   await page.goto(base + "#equipe");
   await page.waitForTimeout(550);
   assert.equal(

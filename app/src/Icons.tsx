@@ -1,7 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import {
-  faLocationDot,
   faClock,
   faSun,
   faMoon,
@@ -14,7 +13,6 @@ import {
   faPlus,
   faXmark,
   faBars,
-  faStar,
   faCircleCheck,
   faLock,
   faList,
@@ -25,7 +23,6 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 
 config.autoAddCss = false;
 const icons = {
-  pin: faLocationDot,
   clock: faClock,
   instagram: faInstagram,
   sun: faSun,
@@ -39,7 +36,6 @@ const icons = {
   plus: faPlus,
   close: faXmark,
   menu: faBars,
-  star: faStar,
   available: faCircleCheck,
   lock: faLock,
   list: faList,

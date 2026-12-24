@@ -9,55 +9,6 @@ export const map =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("Rua Dona Alexandrina 157 Vila Monteiro São Carlos SP");
 
-export function Hero() {
-  return (
-    <>
-      <section className="cover">
-        <picture ref={revealOnView}>
-          <source media="(max-width: 640px)" srcSet="/carven-1000.webp" />
-          <img
-            fetchPriority="high"
-            src="/carven-1856.webp"
-            alt="Foto ilustrativa de um corte degradê com máquina"
-          />
-        </picture>
-        <div className="cover-copy" ref={revealOnView}>
-          <div className="kicker">
-            <Icon name="star" /> BARBEARIA EM SÃO CARLOS, SP
-          </div>
-          <h1>
-            Seu estilo.
-            <br />
-            <em>Sua assinatura.</em>
-          </h1>
-          <p>Do corte à barba, cada detalhe conta.</p>
-          <div className="cover-actions">
-            <a className="button" href="#agendar">
-              Agendar meu horário <Icon name="arrow" />
-            </a>
-            <a className="quiet" href="#servicos">
-              Ver serviços <Icon name="down" />
-            </a>
-          </div>
-        </div>
-      </section>
-      <div className="studio-line" ref={revealOnView}>
-        <a href={map} target="_blank" rel="noreferrer">
-          <Icon name="pin" />
-          Rua Dona Alexandrina, 157 <span>· Vila Monteiro</span>
-        </a>
-        <span>
-          <Icon name="clock" />
-          Segunda a sábado <b>09h às 19h</b>
-        </span>
-        <a href={instagram} target="_blank" rel="noreferrer">
-          <Icon name="instagram" />
-          @estudiocarven <Icon name="arrow" />
-        </a>
-      </div>
-    </>
-  );
-}
 type Quote = ReturnType<typeof normalize>;
 const groups = ["Todos", "Cabelo", "Barba", "Detalhes"];
 export function Options({
