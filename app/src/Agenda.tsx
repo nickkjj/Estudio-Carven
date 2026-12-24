@@ -202,19 +202,30 @@ export function Agenda({
                   </p>
                 </div>
               </div>
-              <div className="day-pager">
-                <button
-                  aria-label="Dia anterior"
-                  onClick={() => chooseDate(nextDate(date, -1))}
+              <div className="day-actions">
+                <div
+                  className="day-pager"
+                  role="group"
+                  aria-label="Navegar entre dias"
                 >
-                  <Icon name="left" />
-                </button>
-                <button onClick={() => chooseDate(today())}>Hoje</button>
+                  <button
+                    aria-label="Dia anterior"
+                    onClick={() => chooseDate(nextDate(date, -1))}
+                  >
+                    <Icon name="left" />
+                  </button>
+                  <button
+                    aria-label="Próximo dia"
+                    onClick={() => chooseDate(nextDate(date))}
+                  >
+                    <Icon name="arrow" />
+                  </button>
+                </div>
                 <button
-                  aria-label="Próximo dia"
-                  onClick={() => chooseDate(nextDate(date))}
+                  className="day-today"
+                  onClick={() => chooseDate(today())}
                 >
-                  <Icon name="arrow" />
+                  Ver horários hoje
                 </button>
               </div>
             </div>

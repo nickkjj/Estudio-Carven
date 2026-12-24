@@ -1991,6 +1991,12 @@ footer small {
 .agenda-count {
   color: var(--muted);
 }
+.day-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .day-pager {
   padding: 0;
 }
@@ -1999,6 +2005,17 @@ footer small {
   padding: 8px;
   font-size: 13px;
   color: var(--text);
+}
+.day-pager button + button {
+  border-left-color: var(--line);
+}
+.day-today {
+  padding: 8px 12px;
+  min-height: 46px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--purple);
+  background: var(--selected);
 }
 .day-timeline {
   padding: 0 24px;

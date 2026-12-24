@@ -67,20 +67,34 @@ for (const [name, engine] of [
     "2028-02-29",
   );
   assert.equal(await page.locator(".calendar-days button").count(), 29);
+  await page.getByRole("button", { name: "Próximo dia", exact: true }).click();
+  assert.equal(
+    await page.getByLabel("Data selecionada").inputValue(),
+    "2028-03-01",
+  );
+  await page.getByRole("button", { name: "Dia anterior", exact: true }).click();
+  assert.equal(
+    await page.getByLabel("Data selecionada").inputValue(),
+    "2028-02-29",
+  );
   assert.match(
     await page.locator(".calendar-heading h2").innerText(),
     /fevereiro de 2028/i,
   );
   await page.getByRole("button", { name: "Próximo mês", exact: true }).click();
   assert.equal(await page.locator(".calendar-days button").count(), 31);
-  await page.getByRole("button", { name: "Hoje", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ver horários hoje", exact: true })
+    .click();
   await page.getByLabel("Data selecionada").fill("2028-12-31");
   await page.getByRole("button", { name: "Próximo mês", exact: true }).click();
   assert.match(
     await page.locator(".calendar-heading h2").innerText(),
     /janeiro de 2029/i,
   );
-  await page.getByRole("button", { name: "Hoje", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ver horários hoje", exact: true })
+    .click();
   await page.getByLabel("Data selecionada").fill("");
   assert.equal(
     await page.getByLabel("Data selecionada").inputValue(),
@@ -241,7 +255,9 @@ for (const [name, engine] of [
   assert.equal(await page.locator(".interval-free").count(), 0);
   await page.getByLabel("Data selecionada").fill("2028-02-28");
   assert.equal(await page.locator(".interval-free").count(), 0);
-  await page.getByRole("button", { name: "Hoje", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ver horários hoje", exact: true })
+    .click();
   if (name === "chromium") {
     for (const width of [1440, 768, 390, 320])
       for (const theme of ["dark", "light"]) {
